@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khalid Alomar — UAV Software &amp; Autonomous Systems</title>
+<meta name="description" content="Interactive CV of Khalid Alomar — Computer Science graduate and Tuwaiq Academy Unmanned Systems trainee. PX4 · MAVSDK · ROS 2 · Gazebo · YOLO. Follow the flight plan, fly the pothole-detection demo, download the CV.">
+<meta name="theme-color" content="#070d18">
+<meta property="og:title" content="Khalid Alomar — Flight Plan KAL-25">
+<meta property="og:description" content="An interactive drone-flight-plan CV: journey timeline, systems, missions, and a playable pothole-detection demo.">
+<meta property="og:type" content="website">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="%2353e0c4" stroke-width="4"><circle cx="16" cy="16" r="9"/><circle cx="48" cy="16" r="9"/><circle cx="16" cy="48" r="9"/><circle cx="48" cy="48" r="9"/><path d="M22 22l20 20M42 22L22 42"/></g><rect x="26" y="26" width="12" height="12" rx="3" fill="%2353e0c4"/></svg>'>
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Khalid Alomar","jobTitle":"UAV Software & Autonomous Systems Trainee","email":"mailto:khalidalomar25@gmail.com","telephone":"+966582005216","url":"https://github.com/xKhalid1","sameAs":["https://github.com/xKhalid1","https://www.linkedin.com/in/khalidalomar25"],"address":{"@type":"PostalAddress","addressLocality":"Riyadh","addressCountry":"SA"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Qassim University"}}
+</script>
+</head>
+<body>
+
+<a class="skip-link" href="#journey" data-i18n="a11y.skip">Skip to flight plan</a>
+
+<header class="topbar">
+  <a class="brand" href="#hero" aria-label="KAL-25 home">
+    <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><circle cx="15" cy="15" r="8"/><circle cx="49" cy="15" r="8"/><circle cx="15" cy="49" r="8"/><circle cx="49" cy="49" r="8"/><path d="M21 21l22 22M43 21L21 43"/></g><rect x="26" y="26" width="12" height="12" rx="3" fill="currentColor"/></svg>
+    <span class="brand-code">KAL·25</span>
+  </a>
+  <nav class="nav" id="siteNav" aria-label="Primary">
+    <a href="#journey" data-i18n="nav.flight">Flight Plan</a>
+    <a href="#systems" data-i18n="nav.systems">Systems</a>
+    <a href="#missions" data-i18n="nav.missions">Missions</a>
+    <a href="#simulator" data-i18n="nav.sim">Demo</a>
+    <a href="#contact" data-i18n="nav.contact">Contact</a>
+  </nav>
+  <div class="topbar-actions">
+    <a class="btn btn-ghost btn-sm nav-cv" href="assets/CV_Khalid_Alomar.pdf" download data-i18n="nav.cv">CV ↓</a>
+    <button class="btn btn-ghost btn-sm" id="langToggle" type="button" aria-label="Switch language">عربي</button>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+<nav class="mobile-nav" id="mobileNav" aria-label="Mobile">
+  <a href="#journey" data-i18n="nav.flight">Flight Plan</a>
+  <a href="#systems" data-i18n="nav.systems">Systems</a>
+  <a href="#missions" data-i18n="nav.missions">Missions</a>
+  <a href="#simulator" data-i18n="nav.sim">Demo</a>
+  <a href="#contact" data-i18n="nav.contact">Contact</a>
+</nav>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <div class="stars" aria-hidden="true"></div>
+  <div class="grid-floor" aria-hidden="true"></div>
+  <div class="hud-corner tl" aria-hidden="true"></div>
+  <div class="hud-corner tr" aria-hidden="true"></div>
+  <div class="hud-corner bl" aria-hidden="true"></div>
+  <div class="hud-corner br" aria-hidden="true"></div>
+
+  <div class="hero-inner">
+    <p class="eyebrow mono" data-i18n="hero.eyebrow">UAV SOFTWARE · ROBOTICS · COMPUTER VISION — RIYADH, SAUDI ARABIA</p>
+    <h1 class="hero-name" data-i18n="hero.name">Khalid Alomar</h1>
+    <p class="hero-sub" data-i18n="hero.sub">Computer Science graduate flying autonomous missions with PX4, MAVSDK, ROS 2 &amp; Gazebo — building the software that lets drones inspect roads, detect defects, and come home.</p>
+    <div class="hero-cta">
+      <a class="btn btn-solid" href="#journey" data-i18n="hero.cta_plan">View Flight Plan</a>
+      <a class="btn btn-ghost" href="assets/CV_Khalid_Alomar.pdf" download data-i18n="hero.cta_cv">Download CV</a>
+    </div>
+  </div>
+
+  <div class="drone-stage" id="droneStage" aria-hidden="true">
+    <svg class="drone-svg" id="heroDrone" viewBox="0 0 240 140" role="img">
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#53e0c4" stop-opacity=".35"/>
+          <stop offset="100%" stop-color="#53e0c4" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="120" cy="118" rx="70" ry="10" fill="url(#glow)"/>
+      <line x1="60" y1="46" x2="104" y2="66" stroke="#9ab4d9" stroke-width="6" stroke-linecap="round"/>
+      <line x1="180" y1="46" x2="136" y2="66" stroke="#9ab4d9" stroke-width="6" stroke-linecap="round"/>
+      <line x1="60" y1="94" x2="104" y2="74" stroke="#9ab4d9" stroke-width="6" stroke-linecap="round"/>
+      <line x1="180" y1="94" x2="136" y2="74" stroke="#9ab4d9" stroke-width="6" stroke-linecap="round"/>
+      <g class="rotor"><circle cx="60" cy="46" r="26" fill="none" stroke="#53e0c4" stroke-opacity=".45" stroke-width="2"/><line x1="38" y1="46" x2="82" y2="46" stroke="#53e0c4" stroke-width="3" stroke-linecap="round"/><line x1="60" y1="24" x2="60" y2="68" stroke="#53e0c4" stroke-width="3" stroke-linecap="round"/></g>
+      <g class="rotor"><circle cx="180" cy="46" r="26" fill="none" stroke="#53e0c4" stroke-opacity=".45" stroke-width="2"/><line x1="158" y1="46" x2="202" y2="46" stroke="#53e0c4" stroke-width="3" stroke-linecap="round"/><line x1="180" y1="24" x2="180" y2="68" stroke="#53e0c4" stroke-width="3" stroke-linecap="round"/></g>
+      <g class="rotor"><circle cx="60" cy="94" r="26" fill="none" stroke="#53e0c4" stroke-opacity=".45" stroke-width="2"/><line x1="38" y1="94" x2="82" y2="94" stroke="#53e0c4" stroke-width="3" stroke-linecap="round"/><line x1="60" y1="72" x2="60" y2="116" stroke="#53e0c4" stroke-width="3" stroke-linecap="round"/></g>
+      <g class="rotor"><circle cx="180" cy="94" r="26" fill="none" stroke="#53e0c4" stroke-opacity=".45" stroke-width="2"/><line x1="158" y1="94" x2="202" y2="94" stroke="#53e0c4" stroke-width="3" stroke-linecap="round"/><line x1="180" y1="72" x2="180" y2="116" stroke="#53e0c4" stroke-width="3" stroke-linecap="round"/></g>
+      <rect x="96" y="56" width="48" height="32" rx="9" fill="#101b30" stroke="#53e0c4" stroke-width="2.5"/>
+      <circle cx="120" cy="72" r="7" fill="none" stroke="#ffb454" stroke-width="2.5"/>
+      <circle cx="120" cy="72" r="2.5" fill="#ffb454"/>
+      <text x="120" y="52" text-anchor="middle" font-family="monospace" font-size="9" fill="#8fa3c0">KAL-25</text>
+    </svg>
+  </div>
+
+  <div class="telemetry mono" aria-hidden="true">
+    <span>MODE <b class="ok">READY</b></span>
+    <span>ALT <b id="tAlt">512</b> M</span>
+    <span>SAT <b>17</b></span>
+    <span>BAT <b id="tBat">98%</b></span>
+    <span>LINK <b class="ok">STRONG</b></span>
+  </div>
+
+  <a class="scroll-cue mono" href="#journey" data-i18n="hero.scroll">SCROLL ▾</a>
+</section>
+
+<!-- ============ JOURNEY / FLIGHT PLAN ============ -->
+<section class="section" id="journey">
+  <header class="section-head">
+    <p class="kicker mono" data-i18n="journ.kicker">// FLIGHT PLAN</p>
+    <h2 data-i18n="journ.title">The Journey So Far</h2>
+    <p class="section-sub" data-i18n="journ.sub">Every career is a route. Mine has waypoints — follow the drone down the line.</p>
+  </header>
+
+  <div class="journey-track" id="journeyTrack">
+    <svg class="journey-line" id="journeyLine" aria-hidden="true" preserveAspectRatio="none">
+      <path id="pathBase" class="path-base" d=""/>
+      <path id="pathLive" class="path-live" d=""/>
+      <g id="pathDrone" class="path-drone" aria-hidden="true">
+        <g transform="translate(-14,-10) scale(0.55)">
+          <g fill="none" stroke="#53e0c4" stroke-width="7">
+            <circle cx="14" cy="14" r="9"/><circle cx="50" cy="14" r="9"/><circle cx="14" cy="50" r="9"/><circle cx="50" cy="50" r="9"/>
+          </g>
+          <rect x="23" y="23" width="18" height="18" rx="5" fill="#53e0c4"/>
+        </g>
+      </g>
+    </svg>
+
+    <ol class="wp-list">
+
+      <li class="wp" >
+        <span class="wp-dot" aria-hidden="true"></span>
+        <article class="wp-card">
+          <div class="wp-head"><span class="wp-chip mono">WP-01</span><span class="wp-tag mono" data-i18n="wp1.tag">TAKEOFF</span></div>
+          <h3 data-i18n="wp1.title">Bachelor of Computer Science</h3>
+          <p class="wp-meta mono" data-i18n="wp1.meta">2019 – 2025 · Qassim University</p>
+          <p data-i18n="wp1.body">Built the foundations: algorithms, databases, networks and software engineering — graduated June 2025.</p>
+          <div class="chips"><span class="chip">CS Core</span><span class="chip">Databases</span><span class="chip">Networks</span></div>
+        </article>
+      </li>
+
+      <li class="wp">
+        <span class="wp-dot" aria-hidden="true"></span>
+        <article class="wp-card">
+          <div class="wp-head"><span class="wp-chip mono">WP-02</span><span class="wp-tag mono" data-i18n="wp2.tag">GRAD PROJECT</span></div>
+          <h3 data-i18n="wp2.title">AI Quranic Verses Translation</h3>
+          <p class="wp-meta mono" data-i18n="wp2.meta">2025 · Graduation Project</p>
+          <p data-i18n="wp2.body">OCR + machine learning to extract and translate Quranic verses from images, with a Flutter app for capture and results.</p>
+          <div class="chips"><span class="chip">Python</span><span class="chip">TensorFlow</span><span class="chip">easyOCR</span><span class="chip">Flutter</span></div>
+        </article>
+      </li>
+
+      <li class="wp">
+        <span class="wp-dot" aria-hidden="true"></span>
+        <article class="wp-card">
+          <div class="wp-head"><span class="wp-chip mono">WP-03</span><span class="wp-tag mono" data-i18n="wp3.tag">GROUND SCHOOL</span></div>
+          <h3 data-i18n="wp3.title">Certifications</h3>
+          <p class="wp-meta mono" data-i18n="wp3.meta">2024 – 2025 · SDAIA · Udemy</p>
+          <p data-i18n="wp3.body">Fundamentals of AI (SDAIA), Full-Stack Web Development bootcamp (SDAIA), Android &amp; Kotlin masterclass — breadth before flight.</p>
+          <div class="chips"><span class="chip">AI</span><span class="chip">Full-Stack</span><span class="chip">Android/Kotlin</span></div>
+        </article>
+      </li>
+
+      <li class="wp">
+        <span class="wp-dot" aria-hidden="true"></span>
+        <article class="wp-card">
+          <div class="wp-head"><span class="wp-chip mono">WP-04</span><span class="wp-tag mono" data-i18n="wp4.tag">FIRST SORTIE</span></div>
+          <h3 data-i18n="wp4.title">Software Developer Trainee</h3>
+          <p class="wp-meta mono" data-i18n="wp4.meta">Sep 2025 – Mar 2026 · Qassim University</p>
+          <p data-i18n="wp4.body">Built multi-step web forms and approval workflows that automated data collection and cut manual handling.</p>
+          <div class="chips"><span class="chip">WordPress</span><span class="chip">GravityFlow</span><span class="chip">Automation</span></div>
+        </article>
+      </li>
+
+      <li class="wp">
+        <span class="wp-dot" aria-hidden="true"></span>
+        <article class="wp-card">
+          <div class="wp-head"><span class="wp-chip mono">WP-05</span><span class="wp-tag mono" data-i18n="wp5.tag">FLIGHT SCHOOL</span></div>
+          <h3 data-i18n="wp5.title">Unmanned Systems Technologies Bootcamp</h3>
+          <p class="wp-meta mono" data-i18n="wp5.meta">May – Aug 2026 · Tuwaiq Academy</p>
+          <p data-i18n="wp5.body">Autonomous drone software: ROS 2 nodes with QoS, Gazebo worlds, PX4/MAVSDK waypoint missions, flight-log analysis, SITL → HITL validation.</p>
+          <div class="chips"><span class="chip">PX4</span><span class="chip">MAVSDK</span><span class="chip">ROS 2</span><span class="chip">Gazebo</span></div>
+        </article>
+      </li>
+
+      <li class="wp">
+        <span class="wp-dot" aria-hidden="true"></span>
+        <article class="wp-card wp-current">
+          <div class="wp-head"><span class="wp-chip mono">WP-06</span><span class="wp-tag mono live" data-i18n="wp6.tag">● CURRENT MISSION</span></div>
+          <h3 data-i18n="wp6.title">Autonomous Road Inspection — Pothole Detection</h3>
+          <p class="wp-meta mono" data-i18n="wp6.meta">2026 · Bootcamp Capstone</p>
+          <p data-i18n="wp6.body">The drone flies a waypoint route over a road and captures frames; a YOLO detector flags potholes. Dataset assembled and annotated by me; pipeline validated end-to-end in SITL/HITL. Code is public.</p>
+          <div class="chips"><span class="chip">YOLO</span><span class="chip">OpenCV</span><span class="chip">Python</span><a class="chip chip-link" href="https://github.com/xKhalid1/drone_pothole_detection" target="_blank" rel="noopener">GitHub ↗</a></div>
+        </article>
+      </li>
+
+      <li class="wp">
+        <span class="wp-dot" aria-hidden="true"></span>
+        <article class="wp-card wp-next">
+          <div class="wp-head"><span class="wp-chip mono">WP-07</span><span class="wp-tag mono amber" data-i18n="wp7.tag">NEXT DESTINATION</span></div>
+          <h3 data-i18n="wp7.title">Your team?</h3>
+          <p data-i18n="wp7.body">Seeking UAV operations, robotics software, and defense/security roles across Saudi Arabia. This is where you come in.</p>
+          <a class="btn btn-solid btn-sm" href="#contact" data-i18n="wp7.cta">Establish contact</a>
+        </article>
+      </li>
+
+    </ol>
+  </div>
+</section>
+
+<!-- ============ SYSTEMS ============ -->
+<section class="section section-alt" id="systems">
+  <header class="section-head">
+    <p class="kicker mono" data-i18n="sys.kicker">// SYSTEMS CHECK</p>
+    <h2 data-i18n="sys.title">Payload &amp; Avionics</h2>
+    <p class="section-sub" data-i18n="sys.sub">The stacks I fly with — grouped like mission modules.</p>
+  </header>
+  <div class="mod-grid">
+    <article class="mod">
+      <div class="mod-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h3 data-i18n="mod1.t">Flight Stack</h3>
+      <p data-i18n="mod1.d">The full autonomous loop — from launch files to landing logic.</p>
+      <div class="chips"><span class="chip">PX4 Autopilot</span><span class="chip">MAVSDK</span><span class="chip">ROS 2</span><span class="chip">Gazebo</span><span class="chip">SITL/HITL</span><span class="chip">QoS</span><span class="chip">Waypoint Missions</span></div>
+    </article>
+    <article class="mod">
+      <div class="mod-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h3 data-i18n="mod2.t">Software</h3>
+      <p data-i18n="mod2.d">Languages and tooling I build with every day.</p>
+      <div class="chips"><span class="chip">Python</span><span class="chip">C++</span><span class="chip">C#</span><span class="chip">SQL</span><span class="chip">Linux CLI</span><span class="chip">Git/GitHub</span></div>
+    </article>
+    <article class="mod">
+      <div class="mod-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h3 data-i18n="mod3.t">Perception &amp; AI</h3>
+      <p data-i18n="mod3.d">Turning aerial frames into structured inspection data.</p>
+      <div class="chips"><span class="chip">YOLO</span><span class="chip">OpenCV</span><span class="chip">Object Detection</span><span class="chip">TensorFlow</span><span class="chip">Scikit-learn</span><span class="chip">easyOCR</span></div>
+    </article>
+    <article class="mod">
+      <div class="mod-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h3 data-i18n="mod4.t">Ops &amp; Web</h3>
+      <p data-i18n="mod4.d">The supporting systems: automation, forms, documentation.</p>
+      <div class="chips"><span class="chip">WordPress</span><span class="chip">GravityFlow</span><span class="chip">Formidable Forms</span><span class="chip">Workflow Automation</span><span class="chip">Tech Docs</span></div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ MISSIONS ============ -->
+<section class="section" id="missions">
+  <header class="section-head">
+    <p class="kicker mono" data-i18n="mis.kicker">// MISSION DOSSIERS</p>
+    <h2 data-i18n="mis.title">Selected Missions</h2>
+    <p class="section-sub" data-i18n="mis.sub">Two builds that show the full loop: plan → fly → sense → report.</p>
+  </header>
+
+  <div class="mission-stack">
+    <article class="mission">
+      <div class="mission-stamp mono" data-i18n="m1.status">DEMO VALIDATED</div>
+      <p class="mission-no mono">MISSION 01</p>
+      <h3 data-i18n="m1.name">Autonomous Road Inspection — Pothole Detection</h3>
+      <p class="mission-obj" data-i18n="m1.obj">Fly an autonomous waypoint survey over road infrastructure, detect potholes from captured frames, and log a repeatable inspection record.</p>
+      <ul class="mission-list">
+        <li data-i18n="m1.b1">Assembled &amp; annotated a drone-captured road-frame dataset for object detection.</li>
+        <li data-i18n="m1.b2">Trained a YOLO detector to localize potholes from aerial imagery.</li>
+        <li data-i18n="m1.b3">Integrated detection into the mission pipeline (ROS 2).</li>
+        <li data-i18n="m1.b4">Validated end-to-end via SITL and HITL demos.</li>
+      </ul>
+      <!-- Optional media slot: drop real screenshots into assets/media/ and uncomment
+      <figure class="mission-media"><img src="assets/media/sitl_demo.jpg" alt="Gazebo SITL view of the inspection mission" loading="lazy" width="800" height="450"></figure>
+      -->
+      <div class="chips payload"><span class="chip">PX4</span><span class="chip">MAVSDK</span><span class="chip">ROS 2</span><span class="chip">Gazebo</span><span class="chip">YOLO</span><span class="chip">OpenCV</span><span class="chip">Python</span></div>
+      <div class="mission-actions">
+        <a class="btn btn-ghost btn-sm" href="https://github.com/xKhalid1/drone_pothole_detection" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn btn-solid btn-sm" href="#simulator" data-i18n="m1.demo">Run live demo</a>
+      </div>
+    </article>
+
+    <article class="mission">
+      <div class="mission-stamp stamp-teal mono" data-i18n="m2.status">SHIPPED</div>
+      <p class="mission-no mono">MISSION 02</p>
+      <h3 data-i18n="m2.name">AI Quranic Verses Meaning Translation</h3>
+      <p class="mission-obj" data-i18n="m2.obj">Graduation project — extract Quranic verses from images with OCR and machine learning, then translate their meanings inside a Flutter app.</p>
+      <ul class="mission-list">
+        <li data-i18n="m2.b1">OCR pipeline with easyOCR for verse extraction.</li>
+        <li data-i18n="m2.b2">ML classification + external translation API integration.</li>
+        <li data-i18n="m2.b3">Flutter interface for image input and results display.</li>
+      </ul>
+      <div class="chips payload"><span class="chip">Python</span><span class="chip">TensorFlow</span><span class="chip">Scikit-learn</span><span class="chip">easyOCR</span><span class="chip">Flutter</span></div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ SIMULATOR ============ -->
+<section class="section section-alt" id="simulator">
+  <header class="section-head">
+    <p class="kicker mono" data-i18n="sim.kicker">// INTERACTIVE</p>
+    <h2 data-i18n="sim.title">Pothole Patrol — Live Demo</h2>
+    <p class="section-sub" data-i18n="sim.sub">A 60-second taste of my capstone loop: fly the route, scan the road, flag every defect. The real system runs headless in Gazebo with PX4 + ROS 2 — this one runs in your browser.</p>
+  </header>
+
+  <div class="sim-wrap">
+    <div class="sim-hud-top mono">
+      <span><span data-i18n="sim.defects">DEFECTS</span>: <b id="simScore">00</b></span>
+      <span><span data-i18n="sim.dist">DISTANCE</span>: <b id="simDist">0000</b> M</span>
+    </div>
+    <canvas id="simCanvas" aria-label="Pothole detection mini-simulator. Move the drone to scan the road." role="img"></canvas>
+    <div class="sim-overlay" id="simOverlay">
+      <div class="sim-overlay-box">
+        <p class="mono sim-overlay-title" id="simOverlayTitle" data-i18n="sim.ready">MISSION READY</p>
+        <p class="sim-overlay-body" id="simOverlayBody" data-i18n="sim.ready_body">Scan the road from above. Fly close to each defect to flag it.</p>
+        <button class="btn btn-solid" id="simBtn" type="button" data-i18n="sim.start">START MISSION</button>
+        <p class="mono sim-hint" data-i18n="sim.hint">MOVE: MOUSE / TOUCH / WASD / ARROWS</p>
+      </div>
+    </div>
+  </div>
+  <p class="sim-note mono" data-i18n="sim.note">EDUCATIONAL MINI-SIM INSPIRED BY MY CAPSTONE — NOT THE ACTUAL PIPELINE.</p>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="section" id="contact">
+  <header class="section-head">
+    <p class="kicker mono" data-i18n="con.kicker">// UPLINK</p>
+    <h2 data-i18n="con.title">Establish Contact</h2>
+    <p class="section-sub" data-i18n="con.sub">Open to UAV operations, robotics software, and defense/security roles — Riyadh and beyond.</p>
+  </header>
+
+  <div class="contact-grid">
+    <div class="contact-card">
+      <p class="mono contact-label" data-i18n="con.email_label">EMAIL</p>
+      <a class="contact-value" href="mailto:khalidalomar25@gmail.com">khalidalomar25@gmail.com</a>
+      <button class="btn btn-ghost btn-sm copy-btn" id="copyEmail" type="button" data-i18n="con.copy">COPY</button>
+    </div>
+    <div class="contact-card">
+      <p class="mono contact-label" data-i18n="con.phone_label">PHONE</p>
+      <a class="contact-value" href="tel:+966582005216" dir="ltr">+966 58 200 5216</a>
+    </div>
+    <div class="contact-card">
+      <p class="mono contact-label" data-i18n="con.location_label">LOCATION</p>
+      <p class="contact-value" data-i18n="con.location_value">Riyadh, Saudi Arabia</p>
+    </div>
+    <div class="contact-card">
+      <p class="mono contact-label" data-i18n="con.links_label">LINKS</p>
+      <p class="contact-links">
+        <a href="https://www.linkedin.com/in/khalidalomar25" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="https://github.com/xKhalid1" target="_blank" rel="noopener">GitHub ↗</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="contact-cta">
+    <a class="btn btn-solid btn-lg" href="assets/CV_Khalid_Alomar.pdf" download data-i18n="con.cv_btn">Download CV (PDF)</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <p class="mono" data-i18n="foot.l1">KAL-25 · STATIC SITE — NO TRACKERS, NO LOGIN, NO COOKIES.</p>
+  <p class="mono dim" data-i18n="foot.l2">HAND-BUILT WITH HTML / CSS / JS · © 2026 KHALID ALOMAR</p>
+</footer>
+
+<noscript><p class="noscript-note">JavaScript is disabled — the interactive demo is off, but all content is readable.</p></noscript>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
