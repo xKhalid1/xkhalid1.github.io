@@ -316,7 +316,7 @@ export function homePage() {
       </header>
 
       <article class="feature-card">
-        <a class="feature-media" href="/projects/${featured.slug}/" aria-label="Read the ${esc(featured.name)} dossier">
+        <a class="feature-media" href="/projects/${featured.slug}/">
           <img src="/assets/img/projects/wingbreaker-architecture.webp" alt="System architecture diagram for Wingbreaker: camera, detector, brain, flight, safety and dashboard nodes." width="1200" height="592" loading="eager" decoding="async">
           <span class="feature-fig mono">FIG. 01 · SYSTEM ARCHITECTURE</span>
         </a>
@@ -932,10 +932,10 @@ function statusPanel() {
   <div class="status-bars" data-status-bars role="img" aria-label="Recent synthetic checks"></div>
   <div class="status-legend mono"><span><i class="legend-dot legend-dot--ok"></i>Pass</span><span><i class="legend-dot legend-dot--fail"></i>Fail</span><span data-status-count>No checks loaded</span></div>
   <dl class="status-metrics">
-    <div><dt class="mono">MEASURED AVAILABILITY · 30D</dt><dd class="num" data-metric-availability>—</dd><span data-metric-availability-note>Waiting for checks</span></div>
-    <div><dt class="mono">p95 SLOWEST PAGE</dt><dd class="num" data-metric-p95>—</dd><span data-metric-p95-note>Waiting for checks</span></div>
-    <div><dt class="mono">TLS CERTIFICATE</dt><dd class="num" data-metric-tls>—</dd><span data-metric-tls-note>Days remaining</span></div>
-    <div><dt class="mono">LAST CHECK</dt><dd class="num" data-metric-last>—</dd><span data-metric-last-note>UTC</span></div>
+    <div><dt class="mono">MEASURED AVAILABILITY · 30D</dt><dd><span class="status-big num" data-metric-availability>—</span><span class="status-small" data-metric-availability-note>Waiting for checks</span></dd></div>
+    <div><dt class="mono">p95 SLOWEST PAGE</dt><dd><span class="status-big num" data-metric-p95>—</span><span class="status-small" data-metric-p95-note>Waiting for checks</span></dd></div>
+    <div><dt class="mono">TLS CERTIFICATE</dt><dd><span class="status-big num" data-metric-tls>—</span><span class="status-small" data-metric-tls-note>Days remaining</span></dd></div>
+    <div><dt class="mono">LAST CHECK</dt><dd><span class="status-big num" data-metric-last>—</span><span class="status-small" data-metric-last-note>UTC</span></dd></div>
   </dl>
   <p class="status-live-links mono" data-status-pages></p>
   <noscript><p class="status-noscript">Live status needs JavaScript. The raw history is committed at <a href="/status/history.json">/status/history.json</a>.</p></noscript>
