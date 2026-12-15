@@ -2,7 +2,7 @@
 
 Source and built output for **[Khalid Alomar's portfolio](https://xkhalid1.github.io/)**.
 
-A static site with zero runtime dependencies, six project dossiers, a downloadable CV and HRDF certificate, and an operating model applied to the site itself: SLOs, CI gates, synthetic checks stored in git, and a public runbook.
+A static site with zero runtime dependencies, six project dossiers, a downloadable CV and four hosted certificate PDFs (HRDF, SDAIA, and two Udemy certificates), and an operating model applied to the site itself: SLOs, CI gates, synthetic checks stored in git, and a public runbook.
 
 ## What is here
 
@@ -32,7 +32,7 @@ Generated output (`index.html`, `404.html`, `projects/`, `experience/`, `reliabi
 - `/projects/quran-translation/` — graduation project (OCR + ML + Flutter)
 - `/projects/campus-workflows/` — Qassim University approval workflows + HRDF certificate
 - `/projects/django-library/` — CS471 coursework app
-- `/experience/` — CV record, skills, downloads
+- `/experience/` — CV record, skills, downloads, and hosted certificates (HRDF, SDAIA AI, Udemy Android/Kotlin, Udemy Web Development; Tuwaiq training shown with project evidence)
 - `/reliability/` — SLOs, CI pipeline, cloud/network path, live synthetic status, runbook, limits
 - `/contact/` — email, phone, links
 
@@ -62,7 +62,7 @@ Full operating procedure: [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 ## Facts and corrections
 
-Content is limited to what the latest CV, the HRDF certificate, or a public repository supports. Each project page has a **What works, and what does not** section. If you find a claim that is wrong or a link that has rotted, email [khalidalomar25@gmail.com](mailto:khalidalomar25@gmail.com).
+Content is limited to what the latest CV, the hosted certificate PDFs, or a public repository supports. Each project page has a **What works, and what does not** section. The two Udemy certificates print the name as “Khaled Alomar”, a spelling variant used by Udemy at the time; the hosted PDFs are unedited originals. If you find a claim that is wrong or a link that has rotted, email [khalidalomar25@gmail.com](mailto:khalidalomar25@gmail.com).
 
 ## Credits
 

@@ -8,6 +8,7 @@ import {
   timeline,
   reliabilityPillars,
   experiencePage as experienceData,
+  credentials,
   projects,
   projectBySlug,
   reliability,
@@ -227,7 +228,17 @@ function defaultPersonLd() {
     address: { '@type': 'PostalAddress', addressLocality: 'Riyadh', addressCountry: 'SA' },
     alumniOf: { '@type': 'CollegeOrUniversity', name: 'Qassim University' },
     sameAs: [site.github, site.linkedin],
-    knowsAbout: ['Python', 'ROS 2', 'PX4', 'Gazebo', 'MAVSDK', 'YOLO', 'Workflow automation', 'Site reliability engineering practices'],
+    knowsAbout: ['Python', 'ROS 2', 'PX4', 'Gazebo', 'MAVSDK', 'YOLO', 'Android', 'Kotlin', 'Web development', 'Workflow automation', 'Site reliability engineering practices'],
+    hasCredential: credentials
+      .filter((c) => c.isoDate)
+      .map((c) => ({
+        '@type': 'EducationalOccupationalCredential',
+        name: c.title,
+        credentialCategory: 'certificate',
+        dateCreated: c.isoDate,
+        recognizedBy: { '@type': 'Organization', name: c.issuer },
+        url: `${site.url}${c.pdf || c.evidenceHref}`,
+      })),
   };
 }
 
@@ -792,6 +803,7 @@ export function experiencePage() {
     <p class="page-lead">${esc(e.lead)}</p>
     <div class="btn-row">
       <a class="btn btn--primary" href="${site.cvPath}" download>${icon('download', 'icon icon--sm')} Download CV (PDF)</a>
+      <a class="btn" href="#certifications">${icon('shield', 'icon icon--sm')} Certifications &amp; training</a>
       <a class="btn" href="${site.certificatePath}">${icon('file', 'icon icon--sm')} HRDF certificate (PDF)</a>
     </div>
   </header>
@@ -836,8 +848,41 @@ export function experiencePage() {
         </article>
       </section>
 
+      <section class="cv-section" id="certifications">
+        <p class="eyebrow">04 / Certifications &amp; training</p>
+        <h2>Certificates, hosted and checkable.</h2>
+        <p class="lead-p">Four certificate PDFs and one bootcamp training record. Each card links to the document or the issuer’s verification page, so nothing here is a claim without a source.</p>
+        <div class="cred-grid">
+          ${credentials
+            .map((c) => {
+              const media = c.image
+                ? `<a class="cred-media" href="${c.pdf}" target="_blank" rel="noopener" aria-label="Open ${esc(c.title)} certificate PDF"><img src="${c.image}" alt="${esc(c.imageAlt)}" width="${c.width}" height="${c.height}" loading="lazy" decoding="async"></a>`
+                : `<div class="cred-media cred-media--text"><span class="cred-placeholder">${icon('shield')}<span class="mono">${esc(c.issuerShort)}</span></span></div>`;
+              const links = [
+                c.pdf ? `<a class="text-link" href="${c.pdf}" target="_blank" rel="noopener">View PDF ${icon('arrow-up-right', 'icon icon--sm')}</a>` : '',
+                c.verify ? `<a class="text-link" href="${c.verify}" target="_blank" rel="noopener">${esc(c.verifyLabel)} ${icon('arrow-up-right', 'icon icon--sm')}</a>` : '',
+                c.evidenceHref ? `<a class="text-link" href="${c.evidenceHref}">${esc(c.evidenceLabel)} ${icon('arrow', 'icon icon--sm')}</a>` : '',
+              ]
+                .filter(Boolean)
+                .join('');
+              return `
+          <article class="cred-card" id="cred-${c.id}">
+            ${media}
+            <div class="cred-body">
+              <div class="card-top"><span class="mono">${esc(c.issuerShort)} / ${esc(c.date).toUpperCase()}</span><span class="pill pill--${c.tone}"><i class="dot" aria-hidden="true"></i>${esc(c.badge)}</span></div>
+              <h3>${esc(c.title)}</h3>
+              <p class="cred-sub">${esc(c.subtitle)} · ${esc(c.issuer)}</p>
+              <p class="cred-detail">${esc(c.detail)}</p>
+              <div class="cred-links">${links}${c.pdfSize ? `<span class="cred-size mono">${esc(c.pdfSize)}</span>` : ''}</div>
+            </div>
+          </article>`;
+            })
+            .join('')}
+        </div>
+      </section>
+
       <section class="cv-section" id="skills">
-        <p class="eyebrow">04 / Skills</p>
+        <p class="eyebrow">05 / Skills</p>
         <h2>What I work with.</h2>
         <dl class="skill-dl">
           ${e.skillGroups.map((g) => `<div><dt class="mono">${esc(g.label)}</dt><dd>${esc(g.items)}</dd></div>`).join('')}
@@ -845,7 +890,7 @@ export function experiencePage() {
       </section>
 
       <section class="cv-section" id="principles">
-        <p class="eyebrow">05 / How I work</p>
+        <p class="eyebrow">06 / How I work</p>
         <h2>Four habits, with evidence.</h2>
         <div class="note-grid">
           ${e.principles.map((pr) => `<a class="note-card note-card--link" href="${pr.href}"><h3>${esc(pr.title)}</h3><p>${esc(pr.body)}</p><span class="mono note-link">See evidence ${icon('arrow', 'icon icon--sm')}</span></a>`).join('')}
@@ -853,7 +898,7 @@ export function experiencePage() {
       </section>
 
       <section class="cv-section" id="languages">
-        <p class="eyebrow">06 / Languages &amp; notes</p>
+        <p class="eyebrow">07 / Languages &amp; notes</p>
         <h2>Languages.</h2>
         <p class="lead-p">${esc(e.languages)}</p>
         <div class="cv-notes">
@@ -867,7 +912,8 @@ export function experiencePage() {
       <div class="aside-card">
         <p class="mono aside-title">DOWNLOAD</p>
         <a class="aside-download" href="${site.cvPath}" download><span>${icon('file', 'icon icon--sm')} Latest CV</span><span class="mono">PDF · 148 KB</span></a>
-        <a class="aside-download" href="${site.certificatePath}"><span>${icon('shield', 'icon icon--sm')} HRDF certificate</span><span class="mono">PDF · 722 KB</span></a>
+        <a class="aside-download" href="#certifications"><span>${icon('shield', 'icon icon--sm')} Certifications &amp; training</span><span class="mono">4 PDFs</span></a>
+        <a class="aside-download" href="${site.certificatePath}"><span>${icon('file', 'icon icon--sm')} HRDF certificate</span><span class="mono">PDF · 705 KB</span></a>
       </div>
       <div class="aside-card">
         <p class="mono aside-title">AT A GLANCE</p>
@@ -892,7 +938,7 @@ export function experiencePage() {
   return layout({
     title: 'Experience',
     description:
-      'Khalid Alomar’s experience and education: Software Developer Trainee at Qassim University (2025–2026), Tuwaiq Academy Unmanned Systems Technologies bootcamp (2026), and a BSc in Computer Science from Qassim University (2025).',
+      'Khalid Alomar’s experience, education and certificates: Qassim University traineeship (2025–26), Tuwaiq Academy unmanned systems (2026), BSc Computer Science, plus HRDF, SDAIA and Udemy certificate PDFs.',
     path: '/experience/',
     active: 'experience',
     bodyClass: 'page-experience',
@@ -1188,10 +1234,11 @@ export function contactPage() {
           </div>
         </div>
         <div class="contact-card">
-          <p class="mono contact-label">CV &amp; CERTIFICATE</p>
+          <p class="mono contact-label">CV &amp; CERTIFICATES</p>
           <div class="contact-links">
             <a href="${site.cvPath}" download>${icon('file', 'icon icon--sm')} Latest CV (PDF)</a>
-            <a href="${site.certificatePath}">${icon('shield', 'icon icon--sm')} HRDF certificate (PDF)</a>
+            <a href="/experience/#certifications">${icon('shield', 'icon icon--sm')} Certifications &amp; training · 4 PDFs</a>
+            <a href="${site.certificatePath}">${icon('file', 'icon icon--sm')} HRDF certificate (PDF)</a>
           </div>
         </div>
       </div>

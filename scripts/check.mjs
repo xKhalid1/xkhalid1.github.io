@@ -76,7 +76,7 @@ for (const [file, html] of texts) {
 // -------------------------------------------------------------- Page checks
 const BANNED = [
   'pothole detection capstone',
-  'sdaia',
+  'sdaia full-stack',
   'production-grade',
   'guaranteed uptime',
   '100% uptime',

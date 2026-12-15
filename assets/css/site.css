@@ -938,6 +938,23 @@ h1, h2, h3 { font-weight: 500; text-wrap: balance; }
 .role-evidence > .mono { color: var(--faint); font-size: 9px; letter-spacing: 0.07em; }
 .role-evidence .text-link { font-size: 12.5px; }
 .role-evidence-note { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+
+.cred-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.cred-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); box-shadow: var(--shadow-sm); overflow: hidden; }
+.cred-media { display: block; aspect-ratio: 16 / 10.6; background: var(--surface-2); border-bottom: 1px solid var(--line); overflow: hidden; }
+.cred-media img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; background: var(--surface-2); transition: transform 0.35s cubic-bezier(0.2, 0, 0, 1); }
+a.cred-media:hover img { transform: scale(1.018); }
+.cred-media--text { display: grid; place-items: center; background: radial-gradient(var(--dot) 1px, transparent 1px) 0 0 / 18px 18px, var(--surface-2); }
+.cred-placeholder { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase; }
+.cred-placeholder .icon { width: 30px; height: 30px; color: var(--accent-text); }
+.cred-body { display: flex; flex: 1; flex-direction: column; padding: 17px 17px 15px; }
+.cred-body .card-top { margin-bottom: 11px; }
+.cred-body h3 { margin: 0 0 5px; font-size: 17.5px; line-height: 1.25; letter-spacing: -0.022em; }
+.cred-sub { margin: 0 0 9px; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.cred-detail { margin: 0 0 14px; color: var(--ink-2); font-size: 13px; line-height: 1.6; }
+.cred-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+.cred-links .text-link { font-size: 12.5px; }
+.cred-size { color: var(--faint); font-size: 9px; letter-spacing: 0.05em; }
 .skill-dl { margin: 0; }
 .skill-dl > div { display: grid; grid-template-columns: 178px minmax(0, 1fr); gap: 18px; padding: 13px 0; border-top: 1px solid var(--line); }
 .skill-dl > div:first-child { border-top: 0; padding-top: 3px; }
@@ -1224,6 +1241,8 @@ h1, h2, h3 { font-weight: 500; text-wrap: balance; }
   .project-pager { grid-template-columns: 1fr; padding-bottom: 48px; }
   .pager-card--next { align-items: flex-start; text-align: left; }
   .role-card { padding: 17px 15px 15px; }
+  .cred-grid { grid-template-columns: 1fr; }
+  .cred-body { padding: 15px 14px 14px; }
   .role-head { flex-direction: column; gap: 6px; }
   .role-date { padding-top: 0; }
   .skill-dl > div { grid-template-columns: 1fr; gap: 4px; padding: 12px 0; }

@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   site,
   home,
@@ -8,12 +11,14 @@ import {
   stackGroups,
   timeline,
   experiencePage,
+  credentials,
   projects,
   projectBySlug,
   reliability,
   contact,
 } from '../src/content.mjs';
 
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const allContent = JSON.stringify({
   site,
   home,
@@ -22,6 +27,7 @@ const allContent = JSON.stringify({
   stackGroups,
   timeline,
   experiencePage,
+  credentials,
   projects,
   reliability,
   contact,
@@ -97,11 +103,54 @@ test('experience dates and facts match the CV and certificate', () => {
   assert.ok(experiencePage.skillGroups.some((g) => g.items.includes('GravityFlow')));
 });
 
-test('experience page only lists credentials that are verified', () => {
-  const text = JSON.stringify(experiencePage).toLowerCase();
-  assert.ok(!text.includes('sdaia'), 'SDAIA courses are not verified in current records and must stay off the public page');
-  assert.ok(!text.includes('udemy'), 'Udemy course is not verified in current records and must stay off the public page');
-  assert.ok(!text.includes('android'), 'Android/Kotlin course is not verified in current records and must stay off the public page');
+test('credentials match the certificate PDFs found on disk', () => {
+  assert.deepEqual(
+    credentials.map((c) => c.id),
+    ['hrdf', 'sdai-ai', 'udemy-android-kotlin', 'udemy-web-development', 'tuwaiq'],
+  );
+
+  const byId = Object.fromEntries(credentials.map((c) => [c.id, c]));
+
+  // HRDF: On-the-Job Training Certificate, issued 14 Mar 2026 for training 3 Sep 2025 – 2 Mar 2026.
+  assert.equal(byId.hrdf.isoDate, '2026-03-14');
+  assert.match(byId.hrdf.issuer, /Human Resources Development Fund \(HRDF\)/);
+  assert.match(byId.hrdf.title, /On-the-Job Training Certificate/);
+
+  // SDAIA: Fundamentals of Artificial Intelligence, 8 July 2025.
+  assert.equal(byId['sdai-ai'].isoDate, '2025-07-08');
+  assert.equal(byId['sdai-ai'].title, 'Fundamentals of Artificial Intelligence');
+  assert.match(byId['sdai-ai'].issuer, /Saudi Data and AI Authority \(SDAIA\)/);
+
+  // Udemy Android 14 & Kotlin masterclass, 19 Aug 2024, 66.5 hours.
+  assert.equal(byId['udemy-android-kotlin'].isoDate, '2024-08-19');
+  assert.equal(byId['udemy-android-kotlin'].title, 'The Complete Android 14 & Kotlin Development Masterclass');
+  assert.match(byId['udemy-android-kotlin'].subtitle, /66\.5 total hours/);
+  assert.equal(byId['udemy-android-kotlin'].verify, 'https://ude.my/UC-9552715f-79f2-4e16-800d-46295aba570f');
+
+  // Udemy web development bootcamp, 29 Jul 2024, 61.5 hours. This is Udemy, not SDAIA.
+  assert.equal(byId['udemy-web-development'].isoDate, '2024-07-29');
+  assert.equal(byId['udemy-web-development'].title, 'The Complete 2024 Web Development Bootcamp');
+  assert.match(byId['udemy-web-development'].subtitle, /61\.5 total hours/);
+  assert.match(byId['udemy-web-development'].issuer, /^Udemy/);
+  assert.equal(byId['udemy-web-development'].verify, 'https://ude.my/UC-b2daa986-7442-46fc-95f6-b9d9e0afc695');
+
+  // Tuwaiq: training completed, no certificate PDF claimed.
+  assert.equal(byId.tuwaiq.pdf, null);
+  assert.equal(byId.tuwaiq.isoDate, null);
+  assert.equal(byId.tuwaiq.evidenceHref, '/projects/wingbreaker/');
+
+  for (const c of credentials) {
+    if (!c.pdf) continue;
+    assert.ok(c.pdf.startsWith('/assets/certs/'), `${c.id}: PDF path`);
+    assert.ok(existsSync(path.join(ROOT, 'src', 'static', c.pdf)), `${c.id}: PDF missing from static assets`);
+    assert.ok(existsSync(path.join(ROOT, 'src', 'static', c.image)), `${c.id}: preview image missing`);
+    assert.ok(c.imageAlt && c.imageAlt.length > 30, `${c.id}: preview needs meaningful alt text`);
+    assert.ok(c.width > 0 && c.height > 0, `${c.id}: preview needs dimensions`);
+    assert.ok(c.pdfSize && c.detail, `${c.id}: PDF size label and detail required`);
+  }
+  assert.ok(existsSync(path.join(ROOT, 'assets/certs/SDAIA_Fundamentals_of_AI.pdf')));
+  assert.ok(existsSync(path.join(ROOT, 'assets/certs/Udemy_Android_Kotlin_Masterclass.pdf')));
+  assert.ok(existsSync(path.join(ROOT, 'assets/certs/Udemy_Web_Development_Bootcamp.pdf')));
 });
 
 test('reliability content states objectives, honest limits and ownership', () => {
@@ -127,7 +176,7 @@ test('contact and home copy stays plain and free of banned claims', () => {
     'seamless',
     'cutting-edge',
     'passionate',
-    'sdaia',
+    'sdaia full-stack',
     'lorem ipsum',
     '[value]',
     'tbd',

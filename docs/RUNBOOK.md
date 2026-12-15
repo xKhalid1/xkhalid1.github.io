@@ -177,13 +177,21 @@ favicon.svg .well-known`, rebuild, check, and commit.
 
 ### F. Update the CV or certificate
 
-1. Replace the PDF in `src/static/assets/cv/Khalid_Alomar_CV.pdf` or
-   `src/static/assets/certs/HRDF_On_the_Job_Training_Certificate.pdf`.
-2. If the certificate preview image changes, replace
-   `src/static/assets/img/projects/hrdf-certificate.webp` too.
-3. Update the file-size labels on the experience page if they changed.
+Certificate PDFs live in `src/static/assets/certs/`:
+`HRDF_On_the_Job_Training_Certificate.pdf`, `SDAIA_Fundamentals_of_AI.pdf`,
+`Udemy_Android_Kotlin_Masterclass.pdf`, `Udemy_Web_Development_Bootcamp.pdf`.
+Their preview images are in `src/static/assets/img/projects/` (`hrdf-certificate.webp`,
+`sdai-fundamentals-ai.webp`, `udemy-android-kotlin.webp`, `udemy-web-development.webp`).
+
+1. Replace the PDF in `src/static/assets/cv/Khalid_Alomar_CV.pdf` or the matching
+   certificate under `src/static/assets/certs/`.
+2. If a certificate preview changes, regenerate its WebP from the PDF and update
+   dimensions/alt text in `credentials` in `src/content.mjs`.
+3. Update the file-size labels, dates and verification links in `credentials`, and
+   the counts on the experience/contact pages if any changed.
 4. Update `site.updated` in `src/content.mjs`, then build, test, check, commit.
-5. Never publish a CV variant with a city or claim that is not true.
+5. Never publish a CV variant with a city or claim that is not true. Never add a
+   certificate without the actual PDF or issuer verification link.
 
 ### G. Suspected exposed secret or false claim
 

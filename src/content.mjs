@@ -54,6 +54,7 @@ export const profileCard = [
   { label: 'Degree', value: 'BSc Computer Science, Qassim University · 2025' },
   { label: 'Training', value: 'Unmanned Systems Technologies, Tuwaiq Academy · 2026' },
   { label: 'Experience', value: 'Software Developer Trainee, Qassim University · 2025–26' },
+  { label: 'Certificates', value: 'SDAIA AI · Udemy Android/Kotlin · Udemy Web Development · HRDF' },
 ];
 
 export const stackGroups = [
@@ -74,6 +75,8 @@ export const stackGroups = [
       { name: 'Python', evidence: 'Wingbreaker · YOLO training · Django app', href: '/projects/wingbreaker/' },
       { name: 'Django · SQLite · SQL', evidence: 'Campus library app', href: '/projects/django-library/' },
       { name: 'Linux · Git · GitHub', evidence: 'Public repos and this site', href: '/projects/' },
+      { name: 'Android · Kotlin (Android 14)', evidence: 'Udemy masterclass · 66.5 h · 2024', href: '/experience/#certifications' },
+      { name: 'Web development', evidence: 'Udemy bootcamp · 61.5 h · 2024', href: '/experience/#certifications' },
       { name: 'C# · C++', evidence: 'Computer Science degree; no public repo yet', href: '/experience/' },
     ],
   },
@@ -157,7 +160,7 @@ export const experiencePage = {
   eyebrow: 'Experience',
   h1: 'A short, verifiable record.',
   lead:
-    'A Computer Science degree, a six-month software traineeship with an HRDF certificate, and a 2026 unmanned systems bootcamp. The details below stay close to what the documents and repos support.',
+    'A Computer Science degree, a six-month software traineeship with an HRDF certificate, a 2026 unmanned systems bootcamp, and four certificate PDFs hosted on this page. The details below stay close to what the documents and repos support.',
   summary: [
     'Computer Science graduate with software development and workflow automation experience at Qassim University, and hands-on training in robotics and autonomous systems through Tuwaiq Academy’s Unmanned Systems Technologies Bootcamp.',
     'I work mostly in Python and Linux, with ROS 2, PX4, MAVSDK and Gazebo for autonomous missions. I like work where the result can be checked: tests, logs, documented limits and a runbook.',
@@ -194,7 +197,7 @@ export const experiencePage = {
       evidence: {
         label: 'Project evidence: Wingbreaker + Pothole inspection',
         href: '/projects/wingbreaker/',
-        note: 'Bootcamp certificate not listed yet; this page claims completion of training only.',
+        note: 'Training completed May–Sep 2026; no Tuwaiq certificate PDF is hosted yet. Project evidence is linked instead.',
       },
     },
   ],
@@ -221,9 +224,124 @@ export const experiencePage = {
     { title: 'Keep a runbook', body: 'This site’s rollback, checks, ownership and limits are documented in the repo, so a future me does not have to remember them.', href: '/reliability/' },
   ],
   extra: [
-    'Only training with a certificate or public project evidence is listed here. Earlier coursework is left off until I can link its certificate.',
+    'Certificate PDFs are hosted on this site. The two Udemy certificates print my name as “Khaled Alomar”, a spelling variant used by Udemy at the time; the verification links go to Udemy’s certificate URLs.',
+    'The Tuwaiq Academy bootcamp is listed as training with project evidence. No Tuwaiq certificate PDF is hosted yet; I will add it when it is issued.',
   ],
 };
+
+// Certifications and training. Only entries backed by a PDF, an issuer
+// verification link, or public project evidence belong here. File names match
+// the hosted PDFs under assets/certs/; local source paths stay in the private notes.
+export const credentials = [
+  {
+    id: 'hrdf',
+    issuerShort: 'HRDF',
+    title: 'On-the-Job Training Certificate',
+    subtitle: 'Graduate Development Program · Qassim University',
+    issuer: 'Human Resources Development Fund (HRDF)',
+    date: 'Mar 2026',
+    isoDate: '2026-03-14',
+    detail:
+      'Training from 3 Sep 2025 to 2 Mar 2026 as مصمم برامج (programs designer), issued 14 Mar 2026. My CV lists the role as Software Developer Trainee.',
+    pdf: '/assets/certs/HRDF_On_the_Job_Training_Certificate.pdf',
+    pdfSize: 'PDF · 705 KB',
+    image: '/assets/img/projects/hrdf-certificate.webp',
+    imageAlt:
+      'HRDF On-the-Job Training Certificate for Khalid Alomar, Graduate Development Program at Qassim University, 3 September 2025 to 2 March 2026, issued 14 March 2026.',
+    width: 1200,
+    height: 675,
+    verify: null,
+    badge: 'PDF hosted',
+    tone: 'ok',
+  },
+  {
+    id: 'sdai-ai',
+    issuerShort: 'SDAIA',
+    title: 'Fundamentals of Artificial Intelligence',
+    subtitle: 'Certificate of Achievement',
+    issuer: 'Saudi Data and AI Authority (SDAIA)',
+    date: 'Jul 2025',
+    isoDate: '2025-07-08',
+    detail:
+      'Completed the course on 8 July 2025 as part of the SDAIA Initiative for Million Saudi into AI (Saudi Data and AI Authority).',
+    pdf: '/assets/certs/SDAIA_Fundamentals_of_AI.pdf',
+    pdfSize: 'PDF · 734 KB',
+    image: '/assets/img/projects/sdai-fundamentals-ai.webp',
+    imageAlt:
+      'SDAIA Certificate of Achievement for Khalid Hamoud M Alomar: Fundamentals of Artificial Intelligence, completed 8 July 2025 as part of the SDAIA Initiative for Million Saudi into AI.',
+    width: 1200,
+    height: 849,
+    verify: null,
+    badge: 'PDF hosted',
+    tone: 'ok',
+  },
+  {
+    id: 'udemy-android-kotlin',
+    issuerShort: 'UDEMY',
+    title: 'The Complete Android 14 & Kotlin Development Masterclass',
+    subtitle: 'Certificate of Completion · 66.5 total hours',
+    issuer: 'Udemy · Denis Panjuta, Tutorials.eu',
+    date: 'Aug 2024',
+    isoDate: '2024-08-19',
+    detail:
+      'Certificate no. UC-9552715f-79f2-4e16-800d-46295aba570f, issued to Khaled Alomar on 19 Aug 2024.',
+    pdf: '/assets/certs/Udemy_Android_Kotlin_Masterclass.pdf',
+    pdfSize: 'PDF · 227 KB',
+    image: '/assets/img/projects/udemy-android-kotlin.webp',
+    imageAlt:
+      'Udemy Certificate of Completion for Khaled Alomar: The Complete Android 14 & Kotlin Development Masterclass, dated 19 August 2024, 66.5 total hours.',
+    width: 1200,
+    height: 893,
+    verify: 'https://ude.my/UC-9552715f-79f2-4e16-800d-46295aba570f',
+    verifyLabel: 'Verify on Udemy',
+    badge: 'PDF + verify link',
+    tone: 'ok',
+  },
+  {
+    id: 'udemy-web-development',
+    issuerShort: 'UDEMY',
+    title: 'The Complete 2024 Web Development Bootcamp',
+    subtitle: 'Certificate of Completion · 61.5 total hours',
+    issuer: 'Udemy · Dr. Angela Yu',
+    date: 'Jul 2024',
+    isoDate: '2024-07-29',
+    detail:
+      'Certificate no. UC-b2daa986-7442-46fc-95f6-b9d9e0afc695, issued to Khaled Alomar on 29 July 2024.',
+    pdf: '/assets/certs/Udemy_Web_Development_Bootcamp.pdf',
+    pdfSize: 'PDF · 211 KB',
+    image: '/assets/img/projects/udemy-web-development.webp',
+    imageAlt:
+      'Udemy Certificate of Completion for Khaled Alomar: The Complete 2024 Web Development Bootcamp, dated 29 July 2024, 61.5 total hours.',
+    width: 1200,
+    height: 893,
+    verify: 'https://ude.my/UC-b2daa986-7442-46fc-95f6-b9d9e0afc695',
+    verifyLabel: 'Verify on Udemy',
+    badge: 'PDF + verify link',
+    tone: 'ok',
+  },
+  {
+    id: 'tuwaiq',
+    issuerShort: 'TUWAIQ',
+    title: 'Unmanned Systems Technologies Bootcamp',
+    subtitle: 'Training completed · May – Sep 2026',
+    issuer: 'Tuwaiq Academy · Riyadh',
+    date: 'Sep 2026',
+    isoDate: null,
+    detail:
+      'Hands-on training in ROS 2, PX4, MAVSDK/MAVLink, Gazebo, YOLO detection and SITL/HITL validation. The bootcamp certificate PDF has not been issued or provided yet, so this card links to the project evidence instead.',
+    pdf: null,
+    pdfSize: null,
+    image: null,
+    imageAlt: null,
+    width: 0,
+    height: 0,
+    verify: null,
+    evidenceHref: '/projects/wingbreaker/',
+    evidenceLabel: 'Wingbreaker dossier',
+    badge: 'Project evidence',
+    tone: 'info',
+  },
+];
 
 // ---------------------------------------------------------------------------
 // Projects
