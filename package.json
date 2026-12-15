@@ -1,0 +1,18 @@
+{
+  "name": "khalid-alomar-portfolio",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Khalid Alomar's portfolio: static site, zero runtime dependencies, CI gates, synthetic monitoring and a public runbook.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/content.test.mjs",
+    "check": "node scripts/check.mjs",
+    "verify": "npm run build && npm test && npm run check",
+    "status:check": "node scripts/uptime-check.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

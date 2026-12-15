@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Content tests
+        run: npm test
+
+      - name: Built-site checks
+        run: npm run check
+
+      - name: Committed output matches source
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::Built output differs from committed files. Run 'npm run build' and commit the result."
+            git status --short
+            git diff --stat
+            exit 1
+          fi
+          echo "Built output is in sync with source."

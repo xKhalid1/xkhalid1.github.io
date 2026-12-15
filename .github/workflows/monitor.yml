@@ -1,0 +1,41 @@
+name: monitor
+
+on:
+  schedule:
+    # Twice an hour, at :07 and :37 UTC. GitHub may delay scheduled runs under load.
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  synthetic-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run synthetic check against the live site
+        run: node scripts/uptime-check.mjs
+
+      - name: Commit status data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add status/latest.json status/history.json
+          if git diff --cached --quiet; then
+            echo "No status change to commit."
+            exit 0
+          fi
+          git commit -m "chore(status): synthetic check [skip ci]"
+          git push

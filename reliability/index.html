@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reliability — Khalid Alomar</title>
+<meta name="description" content="How Khalid Alomar’s portfolio site is operated: SLOs and error budgets, CI quality gates, 30-minute synthetic checks stored in git, a public runbook, and the honest limits of GitHub Pages.">
+<link rel="canonical" href="https://xkhalid1.github.io/reliability/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Khalid Alomar">
+<meta property="og:title" content="Reliability — Khalid Alomar">
+<meta property="og:description" content="How Khalid Alomar’s portfolio site is operated: SLOs and error budgets, CI quality gates, 30-minute synthetic checks stored in git, a public runbook, and the honest limits of GitHub Pages.">
+<meta property="og:url" content="https://xkhalid1.github.io/reliability/">
+<meta property="og:image" content="https://xkhalid1.github.io/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Khalid Alomar — software for autonomous systems, with the limits left in.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reliability — Khalid Alomar">
+<meta name="twitter:description" content="How Khalid Alomar’s portfolio site is operated: SLOs and error budgets, CI quality gates, 30-minute synthetic checks stored in git, a public runbook, and the honest limits of GitHub Pages.">
+<meta name="twitter:image" content="https://xkhalid1.github.io/assets/img/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=693adbfc92">
+<script src="/assets/js/theme.js?v=16312f7b06"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@context":"https://schema.org","@type":"Person","name":"Khalid Alomar","url":"https://xkhalid1.github.io","jobTitle":"Computer Science graduate · Software and autonomous systems","email":"mailto:khalidalomar25@gmail.com","telephone":"+966 582005216","address":{"@type":"PostalAddress","addressLocality":"Riyadh","addressCountry":"SA"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Qassim University"},"sameAs":["https://github.com/xKhalid1","https://www.linkedin.com/in/khalidalomar25"],"knowsAbout":["Python","ROS 2","PX4","Gazebo","MAVSDK","YOLO","Workflow automation","Site reliability engineering practices"]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://xkhalid1.github.io/"},{"@type":"ListItem","position":2,"name":"Reliability","item":"https://xkhalid1.github.io/reliability/"}]},{"@type":"TechArticle","headline":"How this site is run","description":"SRE practices applied to a static portfolio site.","url":"https://xkhalid1.github.io/reliability/","author":{"@type":"Person","name":"Khalid Alomar"}}]}</script>
+</head>
+<body class="page-reliability">
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2-5.5-2.5M15 21v-3.4a3 3 0 0 0-.8-2.3c2.8-.3 5.8-1.4 5.8-6.3a4.8 4.8 0 0 0-1.3-3.3 4.5 4.5 0 0 0-.1-3.4s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C5.6 1 4.5 1.3 4.5 1.3a4.5 4.5 0 0 0-.1 3.4A4.8 4.8 0 0 0 3 8c0 4.9 3 6 5.8 6.3a3 3 0 0 0-.8 2.3V21"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><path d="M6.5 9.5V19M6.5 5.5v.01M11 19v-5.2a3.3 3.3 0 0 1 6.6 0V19M11 9.5V19"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+<header class="site-header" data-site-header>
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="Khalid Alomar — home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="currentColor"/><path d="M20 15v34M44 15L26.5 32 44 49" fill="none" stroke="var(--brand-ink, #fff)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="46" r="5" fill="#0095fa"/></svg>
+      <span class="brand-text"><span class="brand-name">Khalid Alomar</span><span class="brand-sub mono">Portfolio / 2026</span></span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary"><a href="/projects/">Work</a><a href="/experience/">Experience</a><a href="/reliability/" aria-current="page">Reliability</a><a href="/contact/">Contact</a></nav>
+    <div class="header-actions">
+      <a class="header-status mono" href="/reliability/#status" data-live-chip title="Synthetic site status">
+        <span class="status-dot" data-status-dot></span><span data-status-text>Status</span>
+      </a>
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch colour theme" title="Switch colour theme">
+        <span class="theme-icon theme-icon--sun"><svg class="icon" aria-hidden="true"><use href="#i-sun"></use></svg></span>
+        <span class="theme-icon theme-icon--moon"><svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg></span>
+      </button>
+      <a class="btn btn--primary btn--sm header-cv" href="/assets/cv/Khalid_Alomar_CV.pdf" download>CV <svg class="icon icon--sm" aria-hidden="true"><use href="#i-download"></use></svg></a>
+      <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+        <span class="nav-icon nav-icon--open"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></span>
+        <span class="nav-icon nav-icon--close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
+    <nav class="wrap mobile-nav-inner" aria-label="Mobile">
+      <a href="/projects/">Work<svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="/experience/">Experience<svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="/reliability/" aria-current="page">Reliability<svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg></a><a href="/contact/">Contact<svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+      <div class="mobile-nav-foot">
+        <a class="btn btn--primary" href="/assets/cv/Khalid_Alomar_CV.pdf" download>Download CV <svg class="icon icon--sm" aria-hidden="true"><use href="#i-download"></use></svg></a>
+        <a class="btn" href="https://github.com/xKhalid1">GitHub <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+        <a class="btn" href="https://www.linkedin.com/in/khalidalomar25">LinkedIn <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="page-hero wrap">
+    <p class="eyebrow">Reliability / Applied practice</p>
+    <h1>How this site is run.</h1>
+    <p class="page-lead">I haven't worked as a site reliability engineer. I'm applying the practice to this site in public: explicit objectives, automated gates, synthetic monitoring, a runbook, and no invented uptime numbers.</p>
+    <p class="scope-note"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"></use></svg> Everything below describes this website and the repos behind it. No employer production system, on-call rota or customer SLA is implied.</p>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="#status"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-activity"></use></svg> Jump to live status</a>
+      <a class="btn" href="https://github.com/xKhalid1/xkhalid1.github.io/blob/main/docs/RUNBOOK.md"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-file"></use></svg> Full runbook on GitHub</a>
+    </div>
+  </header>
+
+  <section class="section section--tight">
+    <div class="wrap">
+      
+<div class="status-panel" data-live-panel id="status">
+  <div class="status-head">
+    <div>
+      <p class="mono status-kicker">LIVE SYNTHETIC STATUS</p>
+      <h2 data-status-heading>Checking live status…</h2>
+      <p class="status-sub" data-status-sub>Loading the committed check history. If nothing appears, the first scheduled check has not run yet.</p>
+    </div>
+    <span class="pill pill--neutral" data-status-pill><i class="dot" aria-hidden="true"></i>Loading</span>
+  </div>
+  <div class="status-bars" data-status-bars role="img" aria-label="Recent synthetic checks"></div>
+  <div class="status-legend mono"><span><i class="legend-dot legend-dot--ok"></i>Pass</span><span><i class="legend-dot legend-dot--fail"></i>Fail</span><span data-status-count>No checks loaded</span></div>
+  <dl class="status-metrics">
+    <div><dt class="mono">MEASURED AVAILABILITY · 30D</dt><dd class="num" data-metric-availability>—</dd><span data-metric-availability-note>Waiting for checks</span></div>
+    <div><dt class="mono">p95 SLOWEST PAGE</dt><dd class="num" data-metric-p95>—</dd><span data-metric-p95-note>Waiting for checks</span></div>
+    <div><dt class="mono">TLS CERTIFICATE</dt><dd class="num" data-metric-tls>—</dd><span data-metric-tls-note>Days remaining</span></div>
+    <div><dt class="mono">LAST CHECK</dt><dd class="num" data-metric-last>—</dd><span data-metric-last-note>UTC</span></div>
+  </dl>
+  <p class="status-live-links mono" data-status-pages></p>
+  <noscript><p class="status-noscript">Live status needs JavaScript. The raw history is committed at <a href="/status/history.json">/status/history.json</a>.</p></noscript>
+</div>
+    </div>
+  </section>
+
+  <section class="section section--soft" id="objectives">
+    <div class="wrap">
+      <header class="section-head">
+        <div><p class="eyebrow">01 / Objectives</p><h2>Service level objectives.</h2></div>
+        <p class="section-lead">Targets are written down before the measurement. The first two have an error budget; the last two are hard invariants enforced by CI.</p>
+      </header>
+      <div class="table-wrap">
+        <table class="slo-table">
+          <thead><tr><th scope="col">Objective</th><th scope="col">Indicator</th><th scope="col">Target</th><th scope="col">Error budget</th><th scope="col">How it is measured</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Availability</th><td>Share of synthetic checks where every target page returns HTTP 200 and includes its expected marker.</td><td><strong>99.9% per 30 days</strong></td><td>43 min 12 s of failed checks per 30 days</td><td>5 pages, one check every 30 minutes from a GitHub Actions runner; retry once before recording a failure.</td></tr><tr><th scope="row">Latency</th><td>Slowest page response in a synthetic check (time to full HTML body).</td><td><strong>p95 ≤ 800 ms</strong></td><td>5% of checks may be slower</td><td>Same synthetic runner. This is not real-user monitoring and the runner region is not Saudi Arabia.</td></tr><tr><th scope="row">Correctness</th><td>Built output matches committed output; internal links, assets and required metadata resolve.</td><td><strong>100% of changes</strong></td><td>None: a failed gate blocks the change</td><td>CI on every push and pull request: build, content tests, link/asset/meta checks, banned-claim checks, size budgets, git drift check.</td></tr><tr><th scope="row">Privacy &amp; dependencies</th><td>Third-party runtime requests, cookies and analytics scripts on every page.</td><td><strong>Zero</strong></td><td>None: any addition fails the check</td><td>check.mjs rejects external scripts, styles, images and fonts, inline scripts and inline styles.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="budget-policy">
+        <p class="mono budget-title">ERROR BUDGET POLICY</p>
+        <p>If 30-day synthetic availability drops below 99.9% or the p95 latency target is missed for two consecutive days, non-essential content changes pause until the cause is identified, fixed and covered by a new check. A short postmortem is added to the repo with impact, timeline, cause and actions.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pipeline">
+    <div class="wrap">
+      <header class="section-head">
+        <div><p class="eyebrow">02 / Change management</p><h2>The loop from edit to live.</h2></div>
+        <p class="section-lead">No change goes straight to the live site. Source, built HTML and status data all live in one public repo, so the running system can be inspected after the fact.</p>
+      </header>
+      <ol class="pipeline-grid">
+        <li class="pipeline-step"><span class="mono pipeline-num">01</span><h3>Build</h3><p>A zero-dependency Node script turns src/content.mjs and templates into static HTML at the repo root. No framework, no runtime server.</p></li><li class="pipeline-step"><span class="mono pipeline-num">02</span><h3>Test</h3><p>Content invariants: every project has a status, an honest-limits section and evidence; no unfinished copy; contact details match the CV.</p></li><li class="pipeline-step"><span class="mono pipeline-num">03</span><h3>Check</h3><p>Internal links and assets resolve; titles, descriptions, canonicals and JSON-LD exist; no external runtime requests; page weight budgets pass.</p></li><li class="pipeline-step"><span class="mono pipeline-num">04</span><h3>Drift</h3><p>CI rebuilds and fails if the committed HTML differs from the source. The live site cannot silently disagree with the repo.</p></li><li class="pipeline-step"><span class="mono pipeline-num">05</span><h3>Deploy</h3><p>A push to main triggers GitHub Pages. Rollback is a git revert and another push; old source remains in git history.</p></li><li class="pipeline-step"><span class="mono pipeline-num">06</span><h3>Observe</h3><p>A scheduled Action checks the live pages, appends to status/history.json and commits. This page reads the committed data.</p></li>
+      </ol>
+      <div class="command-row">
+        <code>npm run build</code><span class="mono">→</span><code>npm test</code><span class="mono">→</span><code>npm run check</code><span class="mono">→</span><code>git push</code><span class="mono">→</span><code>GitHub Pages</code>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" id="architecture">
+    <div class="wrap">
+      <header class="section-head">
+        <div><p class="eyebrow">03 / Cloud &amp; network</p><h2>What happens when you load this page.</h2></div>
+        <p class="section-lead">The site is static and served from GitHub’s CDN. That removes a server to patch, but it also removes some controls: custom headers and cache TTLs are GitHub’s, not mine.</p>
+      </header>
+      <div class="req-flow">
+        <div class="req-node"><span class="mono req-num">01</span><h3>Browser</h3><p>Static HTML, one CSS file, two small JS files, five self-hosted WOFF2 fonts. No third-party origins.</p></div><div class="req-node"><span class="mono req-num">02</span><h3>DNS</h3><p>xkhalid1.github.io resolves to four GitHub Pages anycast addresses: 185.199.108.153 through 185.199.111.153.</p></div><div class="req-node"><span class="mono req-num">03</span><h3>TLS + CDN edge</h3><p>GitHub Pages terminates HTTPS at its edge with HSTS (max-age 31556952), gzip and ETag. Static assets are cached with max-age=600.</p></div><div class="req-node"><span class="mono req-num">04</span><h3>Origin build</h3><p>GitHub Pages serves the built files from main through Jekyll disabled (.nojekyll). No application server, database or runtime secrets.</p></div>
+      </div>
+      <div class="network-grid">
+        <div class="table-wrap">
+          <table class="header-table">
+            <caption class="mono">OBSERVED RESPONSE HEADERS · LIVE SITE</caption>
+            <thead><tr><th scope="col">Header</th><th scope="col">Value</th></tr></thead>
+            <tbody><tr><td><code>server</code></td><td>GitHub.com</td></tr><tr><td><code>strict-transport-security</code></td><td>max-age=31556952</td></tr><tr><td><code>cache-control</code></td><td>max-age=600</td></tr><tr><td><code>content-encoding</code></td><td>gzip</td></tr><tr><td><code>vary</code></td><td>Accept-Encoding</td></tr><tr><td><code>x-cache</code></td><td>MISS / HIT via GitHub edge (Fastly)</td></tr></tbody>
+          </table>
+          <p class="figure-caption">Headers observed on the live site with curl on 16 Dec 2026. GitHub Pages controls them; this repo cannot add custom response headers.</p>
+        </div>
+        <div class="network-side">
+          <h3>What I control</h3>
+          <ul class="tick-list">
+            <li>Static file set, HTML size and asset weight</li>
+            <li>Content-hashed CSS/JS URLs and self-hosted fonts</li>
+            <li>Meta CSP, referrer policy, security.txt</li>
+            <li>Build, test and check scripts in CI</li>
+            <li>Synthetic checks written as code</li>
+          </ul>
+          <h3>What GitHub controls</h3>
+          <ul class="tick-list tick-list--muted">
+            <li>Edge PoPs, TLS termination and HSTS</li>
+            <li><code>Cache-Control: max-age=600</code> and compression</li>
+            <li>Page build queue and platform availability</li>
+            <li>No custom response headers on Pages</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="controls">
+    <div class="wrap">
+      <header class="section-head">
+        <div><p class="eyebrow">04 / Controls</p><h2>What is actually enforced.</h2></div>
+        <p class="section-lead">These are not aspirations; each one maps to a check in <code>scripts/check.mjs</code> or a workflow in <code>.github/workflows</code>.</p>
+      </header>
+      <div class="note-grid note-grid--three">
+        <article class="note-card"><h3>No runtime server</h3><p>Nothing to patch, reboot or scale. The attack surface is the static file set and GitHub’s platform.</p></article><article class="note-card"><h3>Content Security Policy</h3><p>A meta CSP allows scripts, styles, images, fonts and fetch only from this origin; object-src is none. Meta CSP cannot set frame-ancestors or X-Frame-Options.</p></article><article class="note-card"><h3>No third-party runtime</h3><p>Fonts are self-hosted. No analytics, tag manager, embedded video, CDN font or remote image is loaded by a page.</p></article><article class="note-card"><h3>Cache busting without a build farm</h3><p>CSS and JS URLs carry a short content hash, so a changed file gets a new URL despite GitHub Pages’ fixed 10-minute cache.</p></article><article class="note-card"><h3>Status data freshness</h3><p>Status JSON is fetched with a timestamp query string and no-store to avoid the edge cache while leaving pages cacheable.</p></article><article class="note-card"><h3>Security contact</h3><p>/.well-known/security.txt names a contact and an expiry; Dependabot watches the GitHub Actions used by CI and monitoring.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" id="monitoring">
+    <div class="wrap">
+      <header class="section-head">
+        <div><p class="eyebrow">05 / Monitoring</p><h2>How the synthetic check works.</h2></div>
+        <p class="section-lead">A scheduled GitHub Action runs <code>scripts/uptime-check.mjs</code> twice an hour. It fetches five pages, checks for a unique marker on each, and appends one compact result to <code>status/history.json</code>.</p>
+      </header>
+      <div class="monitor-grid">
+        <div class="monitor-card">
+          <p class="mono">EVERY 30 MINUTES</p>
+          <h3>Five pages, three signals</h3>
+          <ul class="tick-list">
+            <li>HTTP 200 within a 15-second timeout, retried once</li>
+            <li>Expected page marker present, catching soft 404s</li>
+            <li>Latency per page and TLS days remaining</li>
+          </ul>
+        </div>
+        <div class="monitor-card">
+          <p class="mono">STORED IN GIT</p>
+          <h3>History anyone can audit</h3>
+          <ul class="tick-list">
+            <li>Last 30 days of checks in <code>status/history.json</code></li>
+            <li>Latest per-page result in <code>status/latest.json</code></li>
+            <li>Each update is a commit by github-actions[bot]</li>
+          </ul>
+        </div>
+        <div class="monitor-card">
+          <p class="mono">HONEST LIMITS</p>
+          <h3>What this is not</h3>
+          <ul class="tick-list tick-list--muted">
+            <li>Not real-user monitoring; no users are tracked</li>
+            <li>One runner region, scheduled by GitHub, sometimes delayed</li>
+            <li>Not independent of GitHub’s own infrastructure</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="runbook">
+    <div class="wrap">
+      <header class="section-head">
+        <div><p class="eyebrow">06 / Runbook</p><h2>What to do when it breaks.</h2></div>
+        <p class="section-lead">Short version below. The full runbook lives in the repo with exact commands and verification steps. The full document also covers ownership, external link reviews and postmortem format.</p>
+      </header>
+      <div class="runbook-list">
+        <details class="runbook-item"><summary><span>Page or asset is down</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg></summary><p>Check GitHub Pages status and the latest Pages build. If the last deploy broke it, revert that commit on main and push, then confirm the 404 and the failing URL return 200.</p></details><details class="runbook-item"><summary><span>Synthetic check fails once</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg></summary><p>The script retries once. If the failure still records, open the monitor run logs, confirm from a second network with curl, then treat it as an incident if it persists for two checks.</p></details><details class="runbook-item"><summary><span>Broken link after a content change</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg></summary><p>CI should catch internal links. Run npm run check locally, fix the href or asset, rebuild and push. External link rot is checked during content reviews, not every CI run.</p></details><details class="runbook-item"><summary><span>CV or certificate update</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg></summary><p>Replace the PDF under src/static/assets/cv or certs, update site.updated, rebuild, run tests and check, then commit source and built HTML together.</p></details><details class="runbook-item"><summary><span>Suspected secret or bad claim</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"></use></svg></summary><p>Treat it as a severity-1 content incident: remove the file or claim, rotate any exposed credential outside this repo, rebuild, and add a check if it can be automated.</p></details>
+      </div>
+      <p class="section-foot"><a class="text-link" href="https://github.com/xKhalid1/xkhalid1.github.io/blob/main/docs/RUNBOOK.md">Read the full runbook on GitHub <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a></p>
+    </div>
+  </section>
+
+  <section class="section section--soft" id="limits">
+    <div class="wrap">
+      <header class="section-head">
+        <div><p class="eyebrow">07 / Limits &amp; next</p><h2>What this page does not prove.</h2></div>
+        <p class="section-lead">Reliability practice is only credible if it states its own gaps. These are the ones I know about.</p>
+      </header>
+      <ul class="limits-list">
+        <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-minus"></use></svg><span>Synthetic monitoring only: one runner region, five pages, no real-user metrics. GitHub Actions schedules can be delayed, so 30-minute checks are not a hard 30-minute guarantee.</span></li><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-minus"></use></svg><span>GitHub Pages is a third-party dependency. I do not control its edge availability, cache TTL, TLS configuration or response headers.</span></li><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-minus"></use></svg><span>The 99.9% and p95 targets are objectives, not a history. The live panel shows how much measured data exists. One day of green checks does not prove a monthly SLO.</span></li><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-minus"></use></svg><span>No custom domain or anycast tuning yet. The previous research found Cloudflare Pages has Riyadh and Jeddah PoPs; moving there would allow custom cache headers and a Saudi edge, and is the next network step.</span></li><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-minus"></use></svg><span>A meta CSP is weaker than a response header. On Cloudflare Pages or another host with header support, this would move to real headers.</span></li><li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-minus"></use></svg><span>The “zero third-party requests” check covers what pages load. Links to GitHub, LinkedIn and Roboflow are ordinary outbound links.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/" aria-label="Khalid Alomar — home">
+        <svg class="brand-mark brand-mark--sm" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="currentColor"/><path d="M20 15v34M44 15L26.5 32 44 49" fill="none" stroke="var(--brand-ink, #fff)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="46" r="5" fill="#0095fa"/></svg>
+        <span class="brand-text"><span class="brand-name">Khalid Alomar</span><span class="brand-sub mono">Software · Autonomy · Reliability</span></span>
+      </a>
+      <p>Computer Science graduate in Riyadh. Building software for autonomous systems, automation, and the web, with the limits written down.</p>
+      <a class="footer-status mono" href="/reliability/#status" data-live-chip>
+        <span class="status-dot" data-status-dot></span><span data-status-text>Site status</span>
+      </a>
+    </div>
+    <div class="footer-col">
+      <p class="mono footer-title">Explore</p>
+      <a href="/projects/">Work</a>
+      <a href="/experience/">Experience</a>
+      <a href="/reliability/">How this site is run</a>
+      <a href="/contact/">Contact</a>
+    </div>
+    <div class="footer-col">
+      <p class="mono footer-title">Elsewhere</p>
+      <a href="https://github.com/xKhalid1">GitHub <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+      <a href="https://www.linkedin.com/in/khalidalomar25">LinkedIn <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+      <a href="mailto:khalidalomar25@gmail.com">Email</a>
+      <a href="/assets/cv/Khalid_Alomar_CV.pdf" download>CV (PDF)</a>
+    </div>
+    <div class="footer-col">
+      <p class="mono footer-title">Site facts</p>
+      <span>Static HTML, no trackers, no cookies</span>
+      <span>Hosted on GitHub Pages</span>
+      <a href="https://github.com/xKhalid1/xkhalid1.github.io/blob/main/docs/RUNBOOK.md">Runbook <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+      <a href="/.well-known/security.txt">Security contact</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <p class="mono">© 2026 Khalid Alomar · Riyadh, Saudi Arabia</p>
+    <p class="mono">Built with zero runtime dependencies · <a href="https://github.com/xKhalid1/xkhalid1.github.io">Source on GitHub</a></p>
+  </div>
+</footer>
+<script src="/assets/js/app.js?v=92d0ba9131" defer></script>
+</body>
+</html>
