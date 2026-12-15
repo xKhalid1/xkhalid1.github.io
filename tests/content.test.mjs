@@ -30,7 +30,7 @@ const allContent = JSON.stringify({
 test('site identity matches the latest CV', () => {
   assert.equal(site.name, 'Khalid Alomar');
   assert.equal(site.email, 'khalidalomar25@gmail.com');
-  assert.equal(site.phone, '+966 582005216');
+  assert.equal(site.phone, '+966 58 200 5216');
   assert.equal(site.location, 'Riyadh, Saudi Arabia');
   assert.equal(site.github, 'https://github.com/xKhalid1');
   assert.equal(site.linkedin, 'https://www.linkedin.com/in/khalidalomar25');

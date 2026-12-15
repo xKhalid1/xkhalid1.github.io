@@ -11,7 +11,7 @@ export const site = {
   updated: '2026-12-16',
   location: 'Riyadh, Saudi Arabia',
   email: 'khalidalomar25@gmail.com',
-  phone: '+966 582005216',
+  phone: '+966 58 200 5216',
   phoneHref: '+966582005216',
   linkedin: 'https://www.linkedin.com/in/khalidalomar25',
   github: 'https://github.com/xKhalid1',
@@ -101,20 +101,20 @@ export const stackGroups = [
 
 export const timeline = [
   {
-    date: 'Sep 2025 – Mar 2026',
-    role: 'Software Developer Trainee',
-    org: 'Qassim University · Buraydah',
-    body: 'Built multi-step forms and approval workflows with GravityFlow and Formidable Forms, and automated internal data collection and approvals.',
-    href: '/projects/campus-workflows/',
-    linkLabel: 'Read the case study',
-  },
-  {
     date: 'May 2026 – Sep 2026',
     role: 'Unmanned Systems Technologies Bootcamp',
     org: 'Tuwaiq Academy · Riyadh',
     body: 'ROS 2 nodes with QoS, Gazebo worlds, MAVSDK waypoint missions, flight-log analysis, YOLO detection, and SITL/HITL validation on Pixhawk 6C and Raspberry Pi.',
     href: '/experience/',
     linkLabel: 'See training details',
+  },
+  {
+    date: 'Sep 2025 – Mar 2026',
+    role: 'Software Developer Trainee',
+    org: 'Qassim University · Buraydah',
+    body: 'Built multi-step forms and approval workflows with GravityFlow and Formidable Forms, and automated internal data collection and approvals.',
+    href: '/projects/campus-workflows/',
+    linkLabel: 'Read the case study',
   },
   {
     date: 'Jul 2019 – Jun 2025',
