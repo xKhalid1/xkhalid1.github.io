@@ -2,7 +2,7 @@
 
 Source and built output for **[Khalid Alomar's portfolio](https://xkhalid1.github.io/)**.
 
-A static site with zero runtime dependencies, six project dossiers, a downloadable CV and four hosted certificate PDFs (HRDF, SDAIA, and two Udemy certificates), and an operating model applied to the site itself: SLOs, CI gates, synthetic checks stored in git, and a public runbook.
+A clean, static site with zero runtime dependencies: four substantial projects, a CV record, five hosted certificate PDFs, and a simple public status page.
 
 ## What is here
 
@@ -12,29 +12,27 @@ A static site with zero runtime dependencies, six project dossiers, a downloadab
 | `src/templates.mjs` | HTML layout and page templates |
 | `src/static/` | CSS, JS, self-hosted fonts, images, CV and certificate PDFs |
 | `scripts/build.mjs` | Zero-dependency generator: source → HTML at repo root |
-| `scripts/check.mjs` | Built-site gates: links, metadata, assets, weights, banned claims |
-| `scripts/uptime-check.mjs` | Synthetic check for five pages; updates `status/` |
-| `tests/content.test.mjs` | Content invariants (dates, metrics, honest-limits sections) |
-| `docs/RUNBOOK.md` | Deploy, rollback, failure playbook and incident templates |
-| `.github/workflows/ci.yml` | Build, tests, checks and drift check on every push/PR |
-| `.github/workflows/monitor.yml` | Twice-hourly synthetic check, commits `status/*.json` |
-| `status/` | Latest and 30-day history of synthetic checks |
+| `scripts/check.mjs` | Built-site checks: links, metadata, assets, weights, retired words |
+| `scripts/uptime-check.mjs` | Scheduled check for five pages; updates `status/*.json` |
+| `tests/content.test.mjs` | Content checks (dates, metrics, certificate files) |
+| `.github/workflows/` | Build/test/check on push; scheduled status check |
+| `status/` | Latest and 30-day history of site checks (JSON), plus the generated status page |
 
-Generated output (`index.html`, `404.html`, `projects/`, `experience/`, `reliability/`, `contact/`, `assets/`, sitemap, robots, manifest, `.well-known/`) is committed at the repo root because GitHub Pages serves this branch directly. Do not edit generated HTML by hand; edit `src/` and rebuild.
+Generated output (`index.html`, `404.html`, `projects/`, `experience/`, `status/index.html`, `contact/`, `assets/`, sitemap, robots, manifest, `.well-known/`) is committed at the repo root because GitHub Pages serves this branch directly. Do not edit generated HTML by hand; edit `src/` and rebuild.
+
+Operating notes and incident procedures are kept private and are not part of this repository.
 
 ## Pages
 
-- `/` — profile, selected work, stack with evidence, timeline, reliability summary
-- `/projects/` — all six dossiers
-- `/projects/wingbreaker/` — ROS 2 + PX4 + Gazebo counter-UAV mission stack (perception open)
-- `/projects/pothole-inspection/` — YOLO + Gazebo pothole inspection loop
-- `/projects/drone-detection/` — YOLO26n training run with real metrics and sample predictions
-- `/projects/quran-translation/` — graduation project (OCR + ML + Flutter)
-- `/projects/campus-workflows/` — Qassim University approval workflows + HRDF certificate
-- `/projects/django-library/` — CS471 coursework app
-- `/experience/` — CV record, skills, downloads, and hosted certificates (HRDF, SDAIA AI, Udemy Android/Kotlin, Udemy Web Development; Tuwaiq training shown with project evidence)
-- `/reliability/` — SLOs, CI pipeline, cloud/network path, live synthetic status, runbook, limits
-- `/contact/` — email, phone, links
+- `/` — profile, selected work, stack with linked proof, timeline, contact
+- `/projects/` — the four project pages
+  - `/projects/wingbreaker/` — ROS 2 + PX4 + Gazebo counter-UAV mission stack
+  - `/projects/pothole-inspection/` — YOLO + Gazebo pothole inspection loop
+  - `/projects/drone-detection/` — YOLO26n training run with validation metrics and sample predictions
+  - `/projects/quran-translation/` — Quran OCR and translation: Flask web app + Flutter project repo
+- `/experience/` — CV record, skills, and five hosted certificate PDFs (Tuwaiq, HRDF, SDAIA, two Udemy)
+- `/status/` — public site status (latest check, recent availability, response time, TLS expiry)
+- `/contact/` — email, phone, LinkedIn, GitHub, CV and certificates
 
 ## Local commands
 
@@ -42,27 +40,25 @@ Requires Node.js 20 or newer. There is nothing to install.
 
 ```bash
 npm run build       # regenerate HTML, assets, sitemap, robots, manifest, security.txt
-npm test            # content invariants
-npm run check       # built-site gates and size budgets
+npm test            # content checks
+npm run check       # built-site checks and size budgets
 npm run verify      # build + test + check
 npm run serve       # preview at http://127.0.0.1:4173
 node scripts/uptime-check.mjs --dry-run   # check the live site, write nothing
 ```
 
-## How it is run
+## How it is published
 
-- **Deploy:** push to `main`. CI runs build/test/check and fails if committed output differs from a fresh build. GitHub Pages then publishes the root of `main`.
-- **Rollback:** `git revert <sha>` and push; the built HTML is in git, so the previous state returns exactly.
-- **Monitoring:** `monitor.yml` fetches `/`, `/projects/`, `/experience/`, `/reliability/` and `/contact/`, checks HTTP 200 and a page marker, retries once, measures latency and TLS days remaining, then commits `status/latest.json` and `status/history.json`. The reliability page fetches those JSON files and marks the panel stale after 90 minutes without a check.
-- **Caching:** GitHub Pages sets `Cache-Control: max-age=600`. CSS and JS URLs carry a short content hash; status JSON is requested with a timestamp query and `no-store`.
-- **Security:** static files only, meta Content Security Policy, no inline scripts or styles, self-hosted fonts, no analytics, `/.well-known/security.txt`.
-- **Honest limits:** synthetic checks only, one runner region, GitHub Pages is a third-party dependency, and GitHub controls response headers and cache TTL. See `/reliability/#limits`.
+- Push to `main`. CI runs build, tests, built-site checks and a drift check; then GitHub Pages publishes the root of `main`.
+- The status check runs on a schedule, checks five pages for HTTP 200 and a page marker, and commits `status/latest.json` and `status/history.json`. The `/status/` page reads those files.
+- Rollback: revert the bad commit on `main` and push; the built HTML is in git, so the previous state returns.
 
-Full operating procedure: [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
+## Content notes
 
-## Facts and corrections
-
-Content is limited to what the latest CV, the hosted certificate PDFs, or a public repository supports. Each project page has a **What works, and what does not** section. The two Udemy certificates print the name as “Khaled Alomar”, a spelling variant used by Udemy at the time; the hosted PDFs are unedited originals. If you find a claim that is wrong or a link that has rotted, email [khalidalomar25@gmail.com](mailto:khalidalomar25@gmail.com).
+- Only real, checkable material is listed. The five certificate PDFs are unedited originals and are hosted under `assets/certs/`.
+- Tuwaiq Academy: Unmanned Systems Technologies Bootcamp, 267 training hours, 3 May – 3 Sep 2026, issued 6 Sep 2026. The ID number is redacted in the hosted copy.
+- The two Udemy certificates print the name as “Khaled Alomar”, a spelling variant used by Udemy at the time. Their verification URLs are printed on the certificates and linked from `/experience/#certifications`.
+- The Flutter repo for the Quran project is currently the Android project scaffold; the Flask web app is the public implementation.
 
 ## Credits
 

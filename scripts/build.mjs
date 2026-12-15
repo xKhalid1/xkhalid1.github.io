@@ -9,7 +9,7 @@ import {
   projectsPage,
   projectPage,
   experiencePage,
-  reliabilityPage,
+  statusPage,
   contactPage,
   notFoundPage,
 } from '../src/templates.mjs';
@@ -24,6 +24,7 @@ const GENERATED = [
   'projects',
   'experience',
   'reliability',
+  'status/index.html',
   'contact',
   'assets',
   'favicon.svg',
@@ -58,7 +59,7 @@ async function main() {
     ['projects/index.html', projectsPage()],
     ...projects.map((p) => [`projects/${p.slug}/index.html`, projectPage(p.slug)]),
     ['experience/index.html', experiencePage()],
-    ['reliability/index.html', reliabilityPage()],
+    ['status/index.html', statusPage()],
     ['contact/index.html', contactPage()],
     ['404.html', notFoundPage()],
   ];
@@ -67,7 +68,7 @@ async function main() {
     await write(rel, html);
   }
 
-  const publicPaths = ['/', '/projects/', ...projects.map((p) => `/projects/${p.slug}/`), '/experience/', '/reliability/', '/contact/'];
+  const publicPaths = ['/', '/projects/', ...projects.map((p) => `/projects/${p.slug}/`), '/experience/', '/status/', '/contact/'];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${publicPaths.map((p) => `  <url><loc>${site.url}${p}</loc><lastmod>${site.updated}</lastmod></url>`).join('\n')}

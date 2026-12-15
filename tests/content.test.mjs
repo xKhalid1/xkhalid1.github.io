@@ -5,8 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   site,
+  nav,
   home,
-  stats,
   profileCard,
   stackGroups,
   timeline,
@@ -14,24 +14,25 @@ import {
   credentials,
   projects,
   projectBySlug,
-  reliability,
+  statusPage,
   contact,
 } from '../src/content.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const allContent = JSON.stringify({
   site,
+  nav,
   home,
-  stats,
   profileCard,
   stackGroups,
   timeline,
   experiencePage,
   credentials,
   projects,
-  reliability,
+  statusPage,
   contact,
 });
+const lowerContent = allContent.toLowerCase();
 
 test('site identity matches the latest CV', () => {
   assert.equal(site.name, 'Khalid Alomar');
@@ -43,131 +44,166 @@ test('site identity matches the latest CV', () => {
   assert.equal(site.cvPath, '/assets/cv/Khalid_Alomar_CV.pdf');
 });
 
-test('projects are ordered, complete and uniquely addressable', () => {
-  assert.equal(projects.length, 6);
+test('navigation is Work, Experience, Status, Contact — no public reliability page', () => {
+  assert.deepEqual(
+    nav.map((n) => [n.label, n.href, n.key]),
+    [
+      ['Work', '/projects/', 'projects'],
+      ['Experience', '/experience/', 'experience'],
+      ['Status', '/status/', 'status'],
+      ['Contact', '/contact/', 'contact'],
+    ],
+  );
+  assert.ok(!lowerContent.includes('/reliability'), 'no public reliability link');
+  assert.ok(!lowerContent.includes('slo'), 'no SLO content in public data');
+});
+
+test('only four substantial projects remain, in order', () => {
   assert.deepEqual(
     projects.map((p) => p.slug),
-    ['wingbreaker', 'pothole-inspection', 'drone-detection', 'quran-translation', 'campus-workflows', 'django-library'],
+    ['wingbreaker', 'pothole-inspection', 'drone-detection', 'quran-translation'],
   );
   assert.deepEqual(
     projects.map((p) => p.order),
-    [1, 2, 3, 4, 5, 6],
+    [1, 2, 3, 4],
   );
   for (const p of projects) {
     assert.ok(p.name && p.h1 && p.summary && p.cardSummary, `${p.slug}: missing core copy`);
     assert.ok(['ok', 'warn', 'info', 'neutral'].includes(p.status.tone), `${p.slug}: bad status tone`);
-    assert.ok(p.honest.works.length >= 2, `${p.slug}: needs at least two evidenced points`);
-    assert.ok(p.honest.limits.length >= 2, `${p.slug}: needs at least two limits`);
-    assert.ok(p.nextSteps.length >= 2, `${p.slug}: needs next steps`);
+    assert.ok(p.facts.length >= 4, `${p.slug}: needs a complete fact sheet`);
+    assert.ok(p.built.length >= 3, `${p.slug}: needs at least three built items`);
     assert.ok(p.stack.length >= 4, `${p.slug}: needs a stack list`);
-    if (p.repo) assert.match(p.repo, /^https:\/\/github\.com\/xKhalid1\//);
+    assert.ok(p.repo, `${p.slug}: needs a public repo`);
+    assert.match(p.repo, /^https:\/\/github\.com\/xKhalid1\//);
+    assert.equal(p.honest, undefined, `${p.slug}: no public honest-status block`);
+    assert.equal(p.nextSteps, undefined, `${p.slug}: no public next-steps block`);
+    assert.equal(p.reliability, undefined, `${p.slug}: no public reliability block`);
   }
-  assert.equal(Object.keys(projectBySlug).length, 6);
+  assert.equal(projectBySlug['campus-workflows'], undefined);
+  assert.equal(projectBySlug['django-library'], undefined);
+  assert.ok(!lowerContent.includes('campus-library'), 'Django coursework project removed');
 });
 
-test('Wingbreaker page keeps the perception limitation explicit', () => {
+test('Wingbreaker keeps its perception limitation inside the overview', () => {
   const p = projectBySlug.wingbreaker;
   assert.match(p.status.label, /perception open/i);
-  assert.match(p.honest.limits.join(' '), /Perception is not solved/i);
-  assert.match(p.honest.limits.join(' '), /no weapon code|simulated/i);
   assert.match(p.cardSummary, /detector does not yet/i);
+  assert.match(p.overview, /1–2 px speck/i);
+  assert.match(p.overview, /target perception is the open problem/i);
   assert.match(p.credit, /Forked from Ziyadalshrani507\/Wing_Braker_UAV/);
+  assert.equal(p.built.length, 6);
+  assert.equal(p.media.length, 3);
 });
 
-test('pothole project is not called the capstone and does not claim a live flight', () => {
+test('Pothole project is scoped honestly and not called the capstone', () => {
   const p = projectBySlug['pothole-inspection'];
   const text = JSON.stringify(p).toLowerCase();
   assert.ok(!text.includes('capstone'), 'pothole project should not be called the capstone');
-  assert.match(p.honest.limits.join(' '), /No measured accuracy or speed/i);
-  assert.match(p.honest.limits.join(' '), /recording/i);
-  assert.match(p.honest.limits.join(' '), /not been flown on a real aircraft|No end-to-end flight test/i);
+  assert.match(p.facts.map((f) => f.value).join(' '), /no live-flight test/i);
+  assert.match(p.overview, /pre-recorded video/i);
+  assert.match(p.overview, /simulated pothole events in Gazebo/i);
 });
 
-test('YOLO page reports the real training run numbers and the weaker metric', () => {
+test('YOLO page reports the real training run numbers', () => {
   const m = Object.fromEntries(projectBySlug['drone-detection'].metrics.map((x) => [x.label, x.value]));
   assert.deepEqual(m, { 'mAP@0.50': '0.970', 'mAP@0.50:0.95': '0.600', Precision: '0.953', Recall: '0.954' });
-  assert.match(projectBySlug['drone-detection'].honest.limits.join(' '), /One validation split, no held-out test set/i);
+  assert.equal(projectBySlug['drone-detection'].media.length, 3);
 });
 
-test('experience dates and facts match the CV and certificate', () => {
+test('Quran project links both public repos and states what each contains', () => {
+  const p = projectBySlug['quran-translation'];
+  assert.equal(p.repo, 'https://github.com/xKhalid1/ocrwebview');
+  const hrefs = p.links.map((l) => l.href);
+  assert.ok(hrefs.includes('https://github.com/xKhalid1/ocrwebview'));
+  assert.ok(hrefs.includes('https://github.com/xKhalid1/QuranOCRFlutter'));
+  assert.match(p.status.label, /public repos/i);
+  const text = `${p.overview} ${p.built.map((b) => b.body).join(' ')}`;
+  assert.match(text, /Flask/);
+  assert.match(text, /TF-IDF/);
+  assert.match(text, /SVM/);
+  assert.match(text, /Quran\.com API/);
+  assert.match(text, /project metadata/i);
+  assert.match(p.facts.map((f) => f.value).join(' '), /no hosted live demo or accuracy benchmark/i);
+});
+
+test('experience dates and facts match the CV and certificates', () => {
   const [qassim, tuwaiq] = experiencePage.roles;
   assert.equal(qassim.org, 'Qassim University');
   assert.equal(qassim.period, 'Sep 2025 – Mar 2026');
-  assert.match(qassim.evidence.note, /3 Sep 2025 – 2 Mar 2026/);
+  assert.match(qassim.certificate.note, /3 Sep 2025 – 2 Mar 2026/);
+  assert.equal(qassim.certificate.href, '/assets/certs/HRDF_On_the_Job_Training_Certificate.pdf');
   assert.equal(tuwaiq.org, 'Tuwaiq Academy');
   assert.equal(tuwaiq.period, 'May 2026 – Sep 2026');
+  assert.equal(tuwaiq.certificate.href, '/assets/certs/Tuwaiq_Unmanned_Systems_Bootcamp.pdf');
+  assert.match(tuwaiq.certificate.note, /267 training hours/);
   assert.equal(experiencePage.education.degree, 'Bachelor of Computer Science');
   assert.equal(experiencePage.education.period, 'Jul 2019 – Jun 2025');
   assert.equal(experiencePage.languages, 'Arabic — native · English — fluent (STEP 87)');
+  assert.equal(experiencePage.principles, undefined, 'no public principles section');
   assert.ok(experiencePage.skillGroups.some((g) => g.items.includes('ROS 2')));
-  assert.ok(experiencePage.skillGroups.some((g) => g.items.includes('GravityFlow')));
+  assert.ok(!JSON.stringify(experiencePage).toLowerCase().includes('programs designer'), 'no certificate title explanation');
 });
 
-test('credentials match the certificate PDFs found on disk', () => {
+test('all five credential PDFs and previews exist and match the files', () => {
   assert.deepEqual(
     credentials.map((c) => c.id),
-    ['hrdf', 'sdai-ai', 'udemy-android-kotlin', 'udemy-web-development', 'tuwaiq'],
+    ['tuwaiq', 'hrdf', 'sdai-ai', 'udemy-android-kotlin', 'udemy-web-development'],
   );
-
   const byId = Object.fromEntries(credentials.map((c) => [c.id, c]));
 
-  // HRDF: On-the-Job Training Certificate, issued 14 Mar 2026 for training 3 Sep 2025 – 2 Mar 2026.
+  assert.equal(byId.tuwaiq.isoDate, '2026-09-06');
+  assert.equal(byId.tuwaiq.title, 'Unmanned Systems Technologies Bootcamp');
+  assert.match(byId.tuwaiq.subtitle, /267 training hours/);
+  assert.match(byId.tuwaiq.issuer, /Tuwaiq Academy/);
+  assert.equal(byId.tuwaiq.projectHref, '/projects/wingbreaker/');
+
   assert.equal(byId.hrdf.isoDate, '2026-03-14');
   assert.match(byId.hrdf.issuer, /Human Resources Development Fund \(HRDF\)/);
   assert.match(byId.hrdf.title, /On-the-Job Training Certificate/);
 
-  // SDAIA: Fundamentals of Artificial Intelligence, 8 July 2025.
   assert.equal(byId['sdai-ai'].isoDate, '2025-07-08');
   assert.equal(byId['sdai-ai'].title, 'Fundamentals of Artificial Intelligence');
   assert.match(byId['sdai-ai'].issuer, /Saudi Data and AI Authority \(SDAIA\)/);
 
-  // Udemy Android 14 & Kotlin masterclass, 19 Aug 2024, 66.5 hours.
   assert.equal(byId['udemy-android-kotlin'].isoDate, '2024-08-19');
   assert.equal(byId['udemy-android-kotlin'].title, 'The Complete Android 14 & Kotlin Development Masterclass');
   assert.match(byId['udemy-android-kotlin'].subtitle, /66\.5 total hours/);
   assert.equal(byId['udemy-android-kotlin'].verify, 'https://ude.my/UC-9552715f-79f2-4e16-800d-46295aba570f');
 
-  // Udemy web development bootcamp, 29 Jul 2024, 61.5 hours. This is Udemy, not SDAIA.
   assert.equal(byId['udemy-web-development'].isoDate, '2024-07-29');
   assert.equal(byId['udemy-web-development'].title, 'The Complete 2024 Web Development Bootcamp');
   assert.match(byId['udemy-web-development'].subtitle, /61\.5 total hours/);
   assert.match(byId['udemy-web-development'].issuer, /^Udemy/);
   assert.equal(byId['udemy-web-development'].verify, 'https://ude.my/UC-b2daa986-7442-46fc-95f6-b9d9e0afc695');
 
-  // Tuwaiq: training completed, no certificate PDF claimed.
-  assert.equal(byId.tuwaiq.pdf, null);
-  assert.equal(byId.tuwaiq.isoDate, null);
-  assert.equal(byId.tuwaiq.evidenceHref, '/projects/wingbreaker/');
-
   for (const c of credentials) {
-    if (!c.pdf) continue;
-    assert.ok(c.pdf.startsWith('/assets/certs/'), `${c.id}: PDF path`);
+    assert.ok(c.pdf && c.pdf.startsWith('/assets/certs/'), `${c.id}: PDF path`);
     assert.ok(existsSync(path.join(ROOT, 'src', 'static', c.pdf)), `${c.id}: PDF missing from static assets`);
+    assert.ok(existsSync(path.join(ROOT, c.pdf)), `${c.id}: PDF missing from built output`);
     assert.ok(existsSync(path.join(ROOT, 'src', 'static', c.image)), `${c.id}: preview image missing`);
-    assert.ok(c.imageAlt && c.imageAlt.length > 30, `${c.id}: preview needs meaningful alt text`);
+    assert.ok(c.imageAlt && c.imageAlt.length > 40, `${c.id}: preview needs meaningful alt text`);
     assert.ok(c.width > 0 && c.height > 0, `${c.id}: preview needs dimensions`);
     assert.ok(c.pdfSize && c.detail, `${c.id}: PDF size label and detail required`);
+    assert.equal(c.isoDate.length, 10, `${c.id}: ISO date required`);
   }
-  assert.ok(existsSync(path.join(ROOT, 'assets/certs/SDAIA_Fundamentals_of_AI.pdf')));
-  assert.ok(existsSync(path.join(ROOT, 'assets/certs/Udemy_Android_Kotlin_Masterclass.pdf')));
-  assert.ok(existsSync(path.join(ROOT, 'assets/certs/Udemy_Web_Development_Bootcamp.pdf')));
 });
 
-test('reliability content states objectives, honest limits and ownership', () => {
-  const text = JSON.stringify(reliability).toLowerCase();
-  assert.match(reliability.lead, /haven't worked as a site reliability engineer/i);
-  assert.ok(reliability.objectives.some((o) => o.target.includes('99.9%')));
-  assert.ok(reliability.objectives.some((o) => o.budget.includes('43 min 12 s')));
-  assert.ok(reliability.objectives.some((o) => o.target.includes('800 ms')));
-  assert.ok(reliability.limits.some((l) => /third-party dependency/i.test(l)));
-  assert.ok(reliability.limits.some((l) => /targets are objectives, not a history/i.test(l)));
-  assert.ok(reliability.measuredHeaders.some((h) => h.header === 'strict-transport-security'));
-  assert.ok(!text.includes('100% uptime'));
+test('status page is the only public operations surface', () => {
+  assert.equal(statusPage.h1, 'Site status.');
+  assert.match(statusPage.lead, /does not track visitors/i);
+  assert.equal(statusPage.reliability, undefined);
 });
 
-test('contact and home copy stays plain and free of banned claims', () => {
-  const text = allContent.toLowerCase();
+test('public copy avoids retired words and unverified claims', () => {
   for (const banned of [
+    'dossier',
+    'evidence',
+    'cookies',
+    'trackers',
+    'availability target',
+    'runbook',
+    'honest status',
+    'what i would do next',
     'guaranteed',
     '100% uptime',
     'production-grade',
@@ -181,9 +217,10 @@ test('contact and home copy stays plain and free of banned claims', () => {
     '[value]',
     'tbd',
     'todo',
+    'programs designer',
   ]) {
-    assert.ok(!text.includes(banned), `banned phrase in content: ${banned}`);
+    assert.ok(!lowerContent.includes(banned), `retired word or banned phrase in public content: ${banned}`);
   }
   assert.match(contact.h1, /Let’s talk/);
-  assert.ok(home.lead.includes('run this site like a small production service'));
+  assert.ok(home.lead.includes('ship projects with the code and results left in the open'));
 });

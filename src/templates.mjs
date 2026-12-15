@@ -2,16 +2,14 @@ import {
   site,
   nav,
   home,
-  stats,
   profileCard,
   stackGroups,
   timeline,
-  reliabilityPillars,
   experiencePage as experienceData,
   credentials,
   projects,
   projectBySlug,
-  reliability,
+  statusPage as statusPageData,
   contact,
 } from './content.mjs';
 
@@ -27,6 +25,9 @@ const esc = (s = '') =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 
+const pad = (n) => String(n).padStart(2, '0');
+const isFive = credentials.length === 5 ? 'Five' : String(credentials.length);
+
 // ---------------------------------------------------------------------------
 // Icons
 // ---------------------------------------------------------------------------
@@ -34,8 +35,6 @@ const SYMBOLS = `
 <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
-  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
@@ -48,7 +47,6 @@ const SYMBOLS = `
   <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
 </svg>`;
 
 function icon(name, cls = 'icon') {
@@ -72,10 +70,7 @@ function brandMark(cls = 'brand-mark') {
 
 function header(active) {
   const links = nav
-    .map(
-      (n) =>
-        `<a href="${n.href}"${active === n.key ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`,
-    )
+    .map((n) => `<a href="${n.href}"${active === n.key ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`)
     .join('');
   return `
 <a class="skip-link" href="#main">Skip to content</a>
@@ -88,7 +83,7 @@ ${SYMBOLS}
     </a>
     <nav class="primary-nav" aria-label="Primary">${links}</nav>
     <div class="header-actions">
-      <a class="header-status mono" href="/reliability/#status" data-live-chip title="Synthetic site status">
+      <a class="header-status mono" href="/status/" data-live-chip title="Site status">
         <span class="status-dot" data-status-dot></span><span data-status-text>Status</span>
       </a>
       <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch colour theme" title="Switch colour theme">
@@ -122,10 +117,10 @@ function footer() {
     <div class="footer-brand">
       <a class="brand" href="/" aria-label="${esc(site.name)} — home">
         ${brandMark('brand-mark brand-mark--sm')}
-        <span class="brand-text"><span class="brand-name">${esc(site.name)}</span><span class="brand-sub mono">Software · Autonomy · Reliability</span></span>
+        <span class="brand-text"><span class="brand-name">${esc(site.name)}</span><span class="brand-sub mono">Software · Autonomy · AI</span></span>
       </a>
-      <p>Computer Science graduate in Riyadh. Building software for autonomous systems, automation, and the web, with the limits written down.</p>
-      <a class="footer-status mono" href="/reliability/#status" data-live-chip>
+      <p>Computer Science graduate in Riyadh. Building software for autonomous systems, automation, and the web.</p>
+      <a class="footer-status mono" href="/status/" data-live-chip>
         <span class="status-dot" data-status-dot></span><span data-status-text>Site status</span>
       </a>
     </div>
@@ -133,7 +128,7 @@ function footer() {
       <p class="mono footer-title">Explore</p>
       <a href="/projects/">Work</a>
       <a href="/experience/">Experience</a>
-      <a href="/reliability/">How this site is run</a>
+      <a href="/status/">Status</a>
       <a href="/contact/">Contact</a>
     </div>
     <div class="footer-col">
@@ -144,10 +139,9 @@ function footer() {
       <a href="${site.cvPath}" download>CV (PDF)</a>
     </div>
     <div class="footer-col">
-      <p class="mono footer-title">Site facts</p>
-      <span>Static HTML, no trackers, no cookies</span>
-      <span>Hosted on GitHub Pages</span>
-      <a href="https://github.com/xKhalid1/xkhalid1.github.io/blob/main/docs/RUNBOOK.md">Runbook ${icon('arrow-up-right', 'icon icon--sm')}</a>
+      <p class="mono footer-title">This site</p>
+      <a href="/status/">Status</a>
+      <a href="${site.github}/xkhalid1.github.io">Source on GitHub ${icon('arrow-up-right', 'icon icon--sm')}</a>
       <a href="/.well-known/security.txt">Security contact</a>
     </div>
   </div>
@@ -158,16 +152,7 @@ function footer() {
 </footer>`;
 }
 
-function layout({
-  title,
-  description,
-  path,
-  active = '',
-  bodyClass = '',
-  content,
-  jsonLd,
-  ogType = 'website',
-}) {
+function layout({ title, description, path, active = '', bodyClass = '', content, jsonLd, ogType = 'website' }) {
   const fullTitle = title === site.title ? title : `${title} — ${site.name}`;
   const canonical = `${site.url}${path}`;
   const ogImage = `${site.url}/assets/img/og.png`;
@@ -228,7 +213,7 @@ function defaultPersonLd() {
     address: { '@type': 'PostalAddress', addressLocality: 'Riyadh', addressCountry: 'SA' },
     alumniOf: { '@type': 'CollegeOrUniversity', name: 'Qassim University' },
     sameAs: [site.github, site.linkedin],
-    knowsAbout: ['Python', 'ROS 2', 'PX4', 'Gazebo', 'MAVSDK', 'YOLO', 'Android', 'Kotlin', 'Web development', 'Workflow automation', 'Site reliability engineering practices'],
+    knowsAbout: ['Python', 'ROS 2', 'PX4', 'Gazebo', 'MAVSDK', 'YOLO', 'Scikit-learn', 'Flask', 'Flutter', 'Android', 'Kotlin', 'Workflow automation'],
     hasCredential: credentials
       .filter((c) => c.isoDate)
       .map((c) => ({
@@ -237,7 +222,7 @@ function defaultPersonLd() {
         credentialCategory: 'certificate',
         dateCreated: c.isoDate,
         recognizedBy: { '@type': 'Organization', name: c.issuer },
-        url: `${site.url}${c.pdf || c.evidenceHref}`,
+        url: `${site.url}${c.pdf || c.projectHref || ''}`,
       })),
   };
 }
@@ -261,7 +246,7 @@ function breadcrumbLd(items) {
 function projectRow(p) {
   return `
 <a class="project-row" href="/projects/${p.slug}/">
-  <span class="project-row-index mono">${String(p.order).padStart(2, '0')}</span>
+  <span class="project-row-index mono">${pad(p.order)}</span>
   <span class="project-row-main">
     <span class="project-row-top"><span class="project-row-title">${esc(p.name)}</span>${pill(p.status)}</span>
     <span class="project-row-summary">${esc(p.cardSummary)}</span>
@@ -281,7 +266,7 @@ export function homePage() {
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>${esc(home.eyebrow)}</p>
-        <h1>${esc(home.h1.replace('with the limits left in.', ''))}<span class="h1-soft">with the limits left in.</span></h1>
+        <h1>${esc(home.h1.replace('with the limits left in.', ''))}<span class="h1-soft">with the limits left in<span class="h1-dot" aria-hidden="true"></span></span></h1>
         <p class="hero-lead">${esc(home.lead)}</p>
         <div class="btn-row">
           <a class="btn btn--primary btn--lg" href="${home.primaryCta.href}">${esc(home.primaryCta.label)} ${icon('arrow', 'icon icon--sm')}</a>
@@ -310,20 +295,14 @@ export function homePage() {
     </div>
   </section>
 
-  <section class="stat-strip" aria-label="Portfolio facts">
-    <div class="wrap stat-grid">
-      ${stats.map((s) => `<div class="stat"><span class="stat-value num">${esc(s.value)}</span><span class="stat-label mono">${esc(s.label)}</span><span class="stat-note">${esc(s.note)}</span></div>`).join('')}
-    </div>
-  </section>
-
   <section class="section" id="work">
     <div class="wrap">
       <header class="section-head">
         <div>
           <p class="eyebrow">01 / Selected work</p>
-          <h2>Six projects, with the limits left in.</h2>
+          <h2>Four projects, with the limits left in.</h2>
         </div>
-        <p class="section-lead">Each dossier says what I built, what works, what does not, and where the code or evidence lives. The autonomy work is simulation-first; the software work is labelled coursework or internal when it is.</p>
+        <p class="section-lead">Each project page covers what it is, how it is built, and what is public. The autonomy work is simulation-first; the other projects link straight to their code or results.</p>
       </header>
 
       <article class="feature-card">
@@ -338,7 +317,7 @@ export function homePage() {
           ${chips(featured.stack.slice(0, 6))}
           <div class="feature-foot">
             <span class="mono">${esc(featured.period).toUpperCase()}</span>
-            <a class="text-link" href="/projects/${featured.slug}/">Read the dossier ${icon('arrow', 'icon icon--sm')}</a>
+            <a class="text-link" href="/projects/${featured.slug}/">View project ${icon('arrow', 'icon icon--sm')}</a>
           </div>
         </div>
       </article>
@@ -346,7 +325,7 @@ export function homePage() {
       <div class="project-rows">
         ${rest.map(projectRow).join('')}
       </div>
-      <p class="section-foot"><a class="text-link" href="/projects/">Browse all six dossiers ${icon('arrow', 'icon icon--sm')}</a></p>
+      <p class="section-foot"><a class="text-link" href="/projects/">View all four projects ${icon('arrow', 'icon icon--sm')}</a></p>
     </div>
   </section>
 
@@ -357,7 +336,7 @@ export function homePage() {
           <p class="eyebrow">02 / Stack</p>
           <h2>Tools, with receipts.</h2>
         </div>
-        <p class="section-lead">No skill bars. Each line points to the project or page where I actually used it. Where the only evidence is my degree or CV, it says so.</p>
+        <p class="section-lead">No skill bars. Each line points to the project or page where I actually used it. Where the only support is my degree or CV, it says so.</p>
       </header>
       <div class="stack-grid">
         ${stackGroups
@@ -368,7 +347,7 @@ export function homePage() {
           <ul class="stack-list">
             ${g.items
               .map(
-                (it) => `<li><a href="${it.href}"><span class="stack-name">${esc(it.name)}</span><span class="stack-evidence">${esc(it.evidence)}</span>${icon('arrow', 'icon icon--sm stack-arrow')}</a></li>`,
+                (it) => `<li><a href="${it.href}"><span class="stack-name">${esc(it.name)}</span><span class="stack-evidence">${esc(it.support)}</span>${icon('arrow', 'icon icon--sm stack-arrow')}</a></li>`,
               )
               .join('')}
           </ul>
@@ -386,7 +365,7 @@ export function homePage() {
           <p class="eyebrow">03 / Track record</p>
           <h2>Short, and checkable.</h2>
         </div>
-        <p class="section-lead">Three entries explain the last few years: a traineeship with an HRDF certificate, a bootcamp with public repos, and a degree with a graduation project.</p>
+        <p class="section-lead">Three entries explain the last few years: a bootcamp with a certificate and public repos, a traineeship with an HRDF certificate, and a degree with a public graduation project.</p>
       </header>
       <ol class="timeline">
         ${timeline
@@ -408,40 +387,10 @@ export function homePage() {
     </div>
   </section>
 
-  <section class="section" id="reliability-teaser">
-    <div class="wrap">
-      <div class="ops-band">
-        <div class="ops-head">
-          <p class="eyebrow eyebrow--light">04 / Reliability, applied</p>
-          <h2>Reliability isn’t a claim. It’s a paper trail.</h2>
-          <p>I’m applying SRE practice to this site: written objectives, gates before deploy, synthetic checks every 30 minutes, and a runbook. The live panel below is fed by the same repo you’re reading.</p>
-          <div class="ops-live" data-live-panel>
-            <span class="status-dot" data-status-dot></span>
-            <span data-status-text>Loading live status…</span>
-          </div>
-          <a class="btn btn--light" href="/reliability/">How this site is run ${icon('arrow', 'icon icon--sm')}</a>
-        </div>
-        <div class="ops-grid">
-          ${reliabilityPillars
-            .map(
-              (p) => `
-          <a class="ops-card" href="${p.href}">
-            <span class="ops-label mono">${esc(p.label)}</span>
-            <h3>${esc(p.title)}</h3>
-            <p>${esc(p.body)}</p>
-            <span class="ops-card-link mono">Read ${icon('arrow', 'icon icon--sm')}</span>
-          </a>`,
-            )
-            .join('')}
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="section section--contact" id="contact-cta">
     <div class="wrap contact-cta">
       <div>
-        <p class="eyebrow">05 / Contact</p>
+        <p class="eyebrow">04 / Contact</p>
         <h2>Hiring for software, automation, or UAV software?</h2>
         <p class="section-lead">I’m based in Riyadh and open to roles across Saudi Arabia and remote. Email is the fastest way to reach me.</p>
       </div>
@@ -465,12 +414,7 @@ export function homePage() {
       '@context': 'https://schema.org',
       '@graph': [
         defaultPersonLd(),
-        {
-          '@type': 'WebSite',
-          name: `${site.name} — Portfolio`,
-          url: site.url,
-          inLanguage: 'en',
-        },
+        { '@type': 'WebSite', name: `${site.name} — Portfolio`, url: site.url, inLanguage: 'en' },
       ],
     },
   });
@@ -482,26 +426,24 @@ export function homePage() {
 function projectCard(p) {
   return `
 <article class="project-card">
-  <div class="card-top"><span class="mono">${String(p.order).padStart(2, '0')} / ${esc(p.category).toUpperCase()}</span>${pill(p.status)}</div>
+  <div class="card-top"><span class="mono">${pad(p.order)} / ${esc(p.category).toUpperCase()}</span>${pill(p.status)}</div>
   <h3><a href="/projects/${p.slug}/">${esc(p.name)}</a></h3>
   <p>${esc(p.cardSummary)}</p>
   ${chips(p.stack.slice(0, 5))}
   <div class="project-card-foot">
     <span class="mono">${esc(p.period)}</span>
-    <a class="text-link" href="/projects/${p.slug}/">Read the dossier ${icon('arrow', 'icon icon--sm')}</a>
+    <a class="text-link" href="/projects/${p.slug}/">View project ${icon('arrow', 'icon icon--sm')}</a>
   </div>
 </article>`;
 }
 
 export function projectsPage() {
-  const autonomy = projects.filter((p) => p.category === 'Autonomy' || p.category === 'AI');
-  const software = projects.filter((p) => p.category === 'Software');
   const content = `
 <main id="main">
   <header class="page-hero wrap">
-    <p class="eyebrow">Work / Project dossiers</p>
-    <h1>Six projects, with the limits left in.</h1>
-    <p class="page-lead">Autonomy work, a trained detection model, an internal automation traineeship, a graduation project and a Django coursework repo. Every page says what works, what does not, and where the evidence is. No invented percentages.</p>
+    <p class="eyebrow">Work / Selected projects</p>
+    <h1>Four projects, chosen for substance.</h1>
+    <p class="page-lead">Autonomous systems, drone detection, and a Quran OCR web app. Each page covers what it is, how it is built, and what is public — no invented percentages and no filler.</p>
     <div class="btn-row">
       <a class="btn btn--primary" href="/projects/wingbreaker/">Start with Wingbreaker ${icon('arrow', 'icon icon--sm')}</a>
       <a class="btn" href="/experience/">See the CV record</a>
@@ -510,41 +452,8 @@ export function projectsPage() {
 
   <section class="section section--tight">
     <div class="wrap">
-      <header class="section-head section-head--compact">
-        <div><p class="eyebrow">01 / Autonomy &amp; AI</p><h2>Simulation first, honesty included.</h2></div>
-        <p class="section-lead">Drones, detection and inspection. These are simulation and validation results, not field-proven products.</p>
-      </header>
       <div class="project-card-grid">
-        ${autonomy.map(projectCard).join('')}
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--soft section--tight">
-    <div class="wrap">
-      <header class="section-head section-head--compact">
-        <div><p class="eyebrow">02 / Software &amp; automation</p><h2>Forms, apps and applied ML.</h2></div>
-        <p class="section-lead">Internal tools, coursework and an academic project. Where the code or evidence is private, the page says so.</p>
-      </header>
-      <div class="project-card-grid">
-        ${software.map(projectCard).join('')}
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--tight">
-    <div class="wrap">
-      <div class="callout-row">
-        <div>
-          <p class="eyebrow">Reading guide</p>
-          <h2>What the status labels mean.</h2>
-        </div>
-        <dl class="legend-list">
-          <div><dt><span class="pill pill--ok"><i class="dot"></i>Trained / verified</span></dt><dd>Artifacts or a certificate exist and are linked from the page.</dd></div>
-          <div><dt><span class="pill pill--warn"><i class="dot"></i>Open problem</span></dt><dd>Part of the system works; a named part does not work yet, and the page says which.</dd></div>
-          <div><dt><span class="pill pill--info"><i class="dot"></i>Project evidence</span></dt><dd>Simulation or video evidence, with the limits stated.</dd></div>
-          <div><dt><span class="pill pill--neutral"><i class="dot"></i>Coursework / private</span></dt><dd>Academic, internal, or undocumented in public; no inflated claim is made.</dd></div>
-        </dl>
+        ${projects.map(projectCard).join('')}
       </div>
     </div>
   </section>
@@ -552,7 +461,7 @@ export function projectsPage() {
   return layout({
     title: 'Work',
     description:
-      'Project dossiers by Khalid Alomar: Wingbreaker counter-UAV simulation, pothole inspection, YOLO drone detection, Quranic verse translation, Qassim University approval workflows and a Django library app.',
+      'Projects by Khalid Alomar: Wingbreaker counter-UAV simulation, pothole inspection, YOLO drone detection, and a Quran OCR and translation web app with a Flutter project.',
     path: '/projects/',
     active: 'projects',
     bodyClass: 'page-projects',
@@ -564,7 +473,7 @@ export function projectsPage() {
         breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Work', path: '/projects/' }]),
         {
           '@type': 'CollectionPage',
-          name: 'Project dossiers',
+          name: 'Projects',
           url: `${site.url}/projects/`,
           hasPart: projects.map((p) => ({ '@type': 'CreativeWork', name: p.name, url: `${site.url}/projects/${p.slug}/` })),
         },
@@ -581,15 +490,15 @@ function flowFigure(diagram) {
 <figure class="flow-figure">
   <figcaption class="flow-head"><span class="mono">DIAGRAM</span><strong>${esc(diagram.title)}</strong></figcaption>
   <ol class="flow-steps">
-    ${diagram.steps.map((s, i) => `<li><span class="flow-num mono">${String(i + 1).padStart(2, '0')}</span><span>${esc(s)}</span></li>`).join('')}
+    ${diagram.steps.map((s, i) => `<li><span class="flow-num mono">${pad(i + 1)}</span><span>${esc(s)}</span></li>`).join('')}
   </ol>
   ${diagram.note ? `<p class="flow-note">${esc(diagram.note)}</p>` : ''}
   <p class="figure-caption">${esc(diagram.caption)}</p>
 </figure>`;
 }
 
-function mediaFigure(m, single) {
-  const cls = ['media-item', m.tone === 'dark' ? 'media-item--dark' : '', m.wide || single ? 'media-item--wide' : '', m.narrow ? 'media-item--narrow' : '']
+function mediaFigure(m) {
+  const cls = ['media-item', m.tone === 'dark' ? 'media-item--dark' : '', m.wide ? 'media-item--wide' : '', m.narrow ? 'media-item--narrow' : '']
     .filter(Boolean)
     .join(' ');
   return `
@@ -606,22 +515,51 @@ export function projectPage(slug) {
   const idx = projects.findIndex((x) => x.slug === slug);
   const prev = projects[(idx - 1 + projects.length) % projects.length];
   const next = projects[(idx + 1) % projects.length];
+  const hasGlance = Boolean(p.metrics || p.diagram);
+  const hasMedia = Boolean(p.media?.length);
 
-  const toc = [
-    ['overview', 'Overview'],
-    ...(p.diagram || p.metrics ? [['shape', 'At a glance']] : []),
-    ['built', 'What I built'],
-    ['honest', 'What works & what does not'],
-    ...(p.reliability?.length ? [['reliability', 'Reliability notes']] : []),
-    ...(p.media?.length || p.snippet ? [['evidence', 'Evidence']] : []),
-    ['next', 'Next steps'],
-  ];
+  const toc = [['overview', 'Overview']];
+  let n = 2;
+  let sections = '';
+  let glanceNum = null;
+  let builtNum = 2;
+  let mediaNum = null;
+
+  if (hasGlance) {
+    glanceNum = n;
+    toc.push(['glance', 'At a glance']);
+    n += 1;
+  }
+  builtNum = n;
+  toc.push(['built', 'What I built']);
+  n += 1;
+  if (hasMedia) {
+    mediaNum = n;
+    toc.push(['media', 'Media']);
+  }
+
+  if (hasGlance) {
+    sections += `
+      <section class="prose-section" id="glance">
+        <p class="eyebrow">${pad(glanceNum)} / At a glance</p>
+        ${p.metrics ? `
+        <h2>The run, in four numbers.</h2>
+        <div class="metric-grid">
+          ${p.metrics.map((m) => `<div class="metric-card"><span class="mono metric-label">${esc(m.label)}</span><span class="metric-value num">${esc(m.value)}</span><span class="metric-note">${esc(m.note)}</span></div>`).join('')}
+        </div>
+        <p class="prose-note">Best values from <code>results.csv</code>. For reference, epoch 60 finished at 0.967 mAP@0.50 and 0.594 mAP@0.50:0.95.</p>` : `
+        <h2>The flow, step by step.</h2>
+        ${flowFigure(p.diagram)}`}
+      </section>`;
+  }
+
+  const builtHeading = p.slug === 'wingbreaker' ? 'The stack, piece by piece.' : p.slug === 'quran-translation' ? 'What is in the public code.' : 'The work, without the padding.';
 
   const repoLink = p.repo
     ? `<a class="btn btn--primary" href="${p.repo}">View on GitHub ${icon('arrow-up-right', 'icon icon--sm')}</a>`
     : `<a class="btn btn--primary" href="mailto:${site.email}?subject=${encodeURIComponent('Question about ' + p.name)}">Ask about this project ${icon('mail', 'icon icon--sm')}</a>`;
   const extraLinks = (p.links || [])
-    .filter((l) => l.href !== p.repo && !l.href.endsWith('.pdf'))
+    .filter((l) => l.href !== p.repo)
     .map((l) => `<a class="btn" href="${l.href}">${esc(l.label)} ${icon('arrow-up-right', 'icon icon--sm')}</a>`)
     .join('');
 
@@ -635,14 +573,14 @@ export function projectPage(slug) {
 
   <header class="wrap project-hero">
     <div class="project-hero-main">
-      <p class="eyebrow">Project ${String(p.order).padStart(2, '0')} / ${esc(p.category)} · ${esc(p.period)}</p>
+      <p class="eyebrow">Project ${pad(p.order)} / ${esc(p.category)} · ${esc(p.period)}</p>
       <div class="pill-row">${pill(p.status)}<span class="pill pill--plain mono">${esc(p.category).toUpperCase()}</span></div>
       <h1>${esc(p.h1)}</h1>
       <p class="project-lead">${esc(p.summary)}</p>
       <div class="btn-row">${repoLink}${extraLinks}</div>
       ${chips(p.stack)}
     </div>
-    <aside class="fact-card" aria-label="Project fact sheet">
+    <aside class="fact-card" aria-label="Project facts">
       <p class="mono fact-title">FACT SHEET</p>
       <dl class="fact-list">
         ${p.facts.map((f) => `<div><dt class="mono">${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}
@@ -668,76 +606,22 @@ export function projectPage(slug) {
         ${p.overview}
       </section>
 
-      ${p.metrics ? `
-      <section class="prose-section" id="shape">
-        <p class="eyebrow">02 / By the numbers</p>
-        <h2>The run, in four numbers.</h2>
-        <div class="metric-grid">
-          ${p.metrics.map((m) => `<div class="metric-card"><span class="mono metric-label">${esc(m.label)}</span><span class="metric-value num">${esc(m.value)}</span><span class="metric-note">${esc(m.note)}</span></div>`).join('')}
-        </div>
-        <p class="prose-note">Best values from <code>results.csv</code>. For reference, epoch 60 finished at 0.967 mAP@0.50 and 0.594 mAP@0.50:0.95.</p>
-      </section>` : ''}
-
-      ${p.diagram ? `
-      <section class="prose-section prose-section--tight" id="shape">
-        ${flowFigure(p.diagram)}
-      </section>` : ''}
+      ${sections}
 
       <section class="prose-section" id="built">
-        <p class="eyebrow">03 / What I built</p>
-        <h2>${p.slug === 'wingbreaker' ? 'The stack, piece by piece.' : 'The work, without the padding.'}</h2>
+        <p class="eyebrow">${pad(builtNum)} / What I built</p>
+        <h2>${builtHeading}</h2>
         <div class="built-grid">
-          ${p.built.map((b, i) => `<article class="built-card"><span class="mono built-num">${String(i + 1).padStart(2, '0')}</span><h3>${esc(b.title)}</h3><p>${esc(b.body)}</p></article>`).join('')}
+          ${p.built.map((b, i) => `<article class="built-card"><span class="mono built-num">${pad(i + 1)}</span><h3>${esc(b.title)}</h3><p>${esc(b.body)}</p></article>`).join('')}
         </div>
       </section>
 
-      <section class="prose-section" id="honest">
-        <p class="eyebrow">04 / Honest status</p>
-        <h2>What works, and what does not.</h2>
-        <div class="honest-box">
-          <p class="honest-intro">${esc(p.honest.intro)}</p>
-          <div class="honest-cols">
-            <div class="honest-col honest-col--works">
-              <h3>${icon('check', 'icon icon--sm')} Working, or evidenced</h3>
-              <ul>${p.honest.works.map((w) => `<li>${w.includes('<') ? w : esc(w)}</li>`).join('')}</ul>
-            </div>
-            <div class="honest-col honest-col--limits">
-              <h3>${icon('minus', 'icon icon--sm')} Limits and open gaps</h3>
-              <ul>${p.honest.limits.map((w) => `<li>${w.includes('<') ? w : esc(w)}</li>`).join('')}</ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      ${p.reliability?.length ? `
-      <section class="prose-section" id="reliability">
-        <p class="eyebrow">05 / Reliability notes</p>
-        <h2>What carries over to running systems.</h2>
-        <div class="note-grid">
-          ${p.reliability.map((r) => `<article class="note-card"><h3>${esc(r.title)}</h3><p>${esc(r.body)}</p></article>`).join('')}
-        </div>
+      ${hasMedia ? `
+      <section class="prose-section" id="media">
+        <p class="eyebrow">${pad(mediaNum)} / Media</p>
+        <h2>Images from the project.</h2>
+        <div class="media-grid">${p.media.map(mediaFigure).join('')}</div>
       </section>` : ''}
-
-      ${p.media?.length || p.snippet ? `
-      <section class="prose-section" id="evidence">
-        <p class="eyebrow">06 / Evidence</p>
-        <h2>${p.media?.length ? 'Artifacts from the repo.' : 'A look at the code.'}</h2>
-        ${p.media?.length ? `<div class="media-grid${p.media.length === 1 || p.mediaLayout === 'stack' ? ' media-grid--single' : ''}">${p.media.map((m) => mediaFigure(m, p.media.length === 1 || p.mediaLayout === 'stack')).join('')}</div>` : ''}
-        ${p.snippet ? `
-        <div class="snippet-block">
-          <div class="snippet-head"><span class="mono">${esc(p.snippet.title)}</span><span class="mono snippet-lang">PYTHON / DJANGO</span></div>
-          <pre class="code-block"><code>${esc(p.snippet.code)}</code></pre>
-          <p class="figure-caption">${esc(p.snippet.caption)}</p>
-        </div>` : ''}
-      </section>` : ''}
-
-      <section class="prose-section" id="next">
-        <p class="eyebrow">07 / Next</p>
-        <h2>What I would do next.</h2>
-        <ol class="next-list">
-          ${p.nextSteps.map((s) => `<li>${esc(s)}</li>`).join('')}
-        </ol>
-      </section>
 
       ${p.credit ? `<p class="credit-note"><strong>Credit and scope.</strong> ${esc(p.credit)}</p>` : ''}
     </div>
@@ -828,7 +712,7 @@ export function experiencePage() {
             <span class="role-date mono">${esc(r.period)}</span>
           </div>
           <ul class="bullet-list">${r.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
-          <p class="role-evidence"><span class="mono">EVIDENCE</span> <a class="text-link" href="${r.evidence.href}">${esc(r.evidence.label)} ${icon('arrow', 'icon icon--sm')}</a><span class="role-evidence-note">${esc(r.evidence.note)}</span></p>
+          <p class="role-evidence"><span class="mono">CERTIFICATE</span> <a class="text-link" href="${r.certificate.href}">${esc(r.certificate.label)} ${icon('arrow', 'icon icon--sm')}</a><span class="role-evidence-note">${esc(r.certificate.note)}</span></p>
         </article>`,
           )
           .join('')}
@@ -843,7 +727,7 @@ export function experiencePage() {
             <span class="role-date mono">${esc(e.education.period)}</span>
           </div>
           <ul class="bullet-list">
-            <li>${esc(e.education.project)} <a class="text-link text-link--inline" href="${e.education.projectHref}">Read the project page ${icon('arrow', 'icon icon--sm')}</a></li>
+            <li>${esc(e.education.project)} <a class="text-link text-link--inline" href="${e.education.projectHref}">View project ${icon('arrow', 'icon icon--sm')}</a></li>
           </ul>
         </article>
       </section>
@@ -851,23 +735,20 @@ export function experiencePage() {
       <section class="cv-section" id="certifications">
         <p class="eyebrow">04 / Certifications &amp; training</p>
         <h2>Certificates, hosted and checkable.</h2>
-        <p class="lead-p">Four certificate PDFs and one bootcamp training record. Each card links to the document or the issuer’s verification page, so nothing here is a claim without a source.</p>
+        <p class="lead-p">${isFive} certificate PDFs, each hosted here with a preview and a link to the issuer’s verification page where one exists.</p>
         <div class="cred-grid">
           ${credentials
             .map((c) => {
-              const media = c.image
-                ? `<a class="cred-media" href="${c.pdf}" target="_blank" rel="noopener" aria-label="Open ${esc(c.title)} certificate PDF"><img src="${c.image}" alt="${esc(c.imageAlt)}" width="${c.width}" height="${c.height}" loading="lazy" decoding="async"></a>`
-                : `<div class="cred-media cred-media--text"><span class="cred-placeholder">${icon('shield')}<span class="mono">${esc(c.issuerShort)}</span></span></div>`;
               const links = [
                 c.pdf ? `<a class="text-link" href="${c.pdf}" target="_blank" rel="noopener">View PDF ${icon('arrow-up-right', 'icon icon--sm')}</a>` : '',
                 c.verify ? `<a class="text-link" href="${c.verify}" target="_blank" rel="noopener">${esc(c.verifyLabel)} ${icon('arrow-up-right', 'icon icon--sm')}</a>` : '',
-                c.evidenceHref ? `<a class="text-link" href="${c.evidenceHref}">${esc(c.evidenceLabel)} ${icon('arrow', 'icon icon--sm')}</a>` : '',
+                c.projectHref ? `<a class="text-link" href="${c.projectHref}">${esc(c.projectLabel)} ${icon('arrow', 'icon icon--sm')}</a>` : '',
               ]
                 .filter(Boolean)
                 .join('');
               return `
           <article class="cred-card" id="cred-${c.id}">
-            ${media}
+            <a class="cred-media" href="${c.pdf}" target="_blank" rel="noopener" aria-label="Open ${esc(c.title)} certificate PDF"><img src="${c.image}" alt="${esc(c.imageAlt)}" width="${c.width}" height="${c.height}" loading="lazy" decoding="async"></a>
             <div class="cred-body">
               <div class="card-top"><span class="mono">${esc(c.issuerShort)} / ${esc(c.date).toUpperCase()}</span><span class="pill pill--${c.tone}"><i class="dot" aria-hidden="true"></i>${esc(c.badge)}</span></div>
               <h3>${esc(c.title)}</h3>
@@ -889,21 +770,12 @@ export function experiencePage() {
         </dl>
       </section>
 
-      <section class="cv-section" id="principles">
-        <p class="eyebrow">06 / How I work</p>
-        <h2>Four habits, with evidence.</h2>
-        <div class="note-grid">
-          ${e.principles.map((pr) => `<a class="note-card note-card--link" href="${pr.href}"><h3>${esc(pr.title)}</h3><p>${esc(pr.body)}</p><span class="mono note-link">See evidence ${icon('arrow', 'icon icon--sm')}</span></a>`).join('')}
-        </div>
-      </section>
-
       <section class="cv-section" id="languages">
-        <p class="eyebrow">07 / Languages &amp; notes</p>
+        <p class="eyebrow">06 / Languages &amp; notes</p>
         <h2>Languages.</h2>
         <p class="lead-p">${esc(e.languages)}</p>
         <div class="cv-notes">
           ${e.extra.map((n) => `<p class="prose-note">${esc(n)}</p>`).join('')}
-          <p class="prose-note">The CV PDF hosted here is the latest version (Riyadh header). The HRDF certificate records the training dates 3 Sep 2025 – 2 Mar 2026 and the training title مصمم برامج, while the CV uses Software Developer Trainee.</p>
         </div>
       </section>
     </div>
@@ -912,14 +784,14 @@ export function experiencePage() {
       <div class="aside-card">
         <p class="mono aside-title">DOWNLOAD</p>
         <a class="aside-download" href="${site.cvPath}" download><span>${icon('file', 'icon icon--sm')} Latest CV</span><span class="mono">PDF · 148 KB</span></a>
-        <a class="aside-download" href="#certifications"><span>${icon('shield', 'icon icon--sm')} Certifications &amp; training</span><span class="mono">4 PDFs</span></a>
+        <a class="aside-download" href="#certifications"><span>${icon('shield', 'icon icon--sm')} Certifications &amp; training</span><span class="mono">${credentials.length} PDFs</span></a>
         <a class="aside-download" href="${site.certificatePath}"><span>${icon('file', 'icon icon--sm')} HRDF certificate</span><span class="mono">PDF · 705 KB</span></a>
       </div>
       <div class="aside-card">
         <p class="mono aside-title">AT A GLANCE</p>
         <dl class="aside-dl">
           <div><dt>Based</dt><dd>Riyadh, Saudi Arabia</dd></div>
-          <div><dt>Open to</dt><dd>Software, automation, UAV &amp; robotics software; reliability-minded roles</dd></div>
+          <div><dt>Open to</dt><dd>Software, automation, UAV &amp; robotics software</dd></div>
           <div><dt>Notice period</dt><dd>Immediate</dd></div>
           <div><dt>Languages</dt><dd>Arabic (native), English (fluent, STEP 87)</dd></div>
         </dl>
@@ -947,38 +819,31 @@ export function experiencePage() {
       '@context': 'https://schema.org',
       '@graph': [
         defaultPersonLd(),
-        breadcrumbLd([
-          { name: 'Home', path: '/' },
-          { name: 'Experience', path: '/experience/' },
-        ]),
-        {
-          '@type': 'ProfilePage',
-          name: 'Experience — Khalid Alomar',
-          url: `${site.url}/experience/`,
-        },
+        breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Experience', path: '/experience/' }]),
+        { '@type': 'ProfilePage', name: 'Experience — Khalid Alomar', url: `${site.url}/experience/` },
       ],
     },
   });
 }
 
 // ---------------------------------------------------------------------------
-// Reliability page
+// Status page (public)
 // ---------------------------------------------------------------------------
 function statusPanel() {
   return `
 <div class="status-panel" data-live-panel id="status">
   <div class="status-head">
     <div>
-      <p class="mono status-kicker">LIVE SYNTHETIC STATUS</p>
-      <h2 data-status-heading>Checking live status…</h2>
-      <p class="status-sub" data-status-sub>Loading the committed check history. If nothing appears, the first scheduled check has not run yet.</p>
+      <p class="mono status-kicker">LIVE SITE STATUS</p>
+      <h2 data-status-heading>Checking site status…</h2>
+      <p class="status-sub" data-status-sub>Loading the latest recorded check.</p>
     </div>
     <span class="pill pill--neutral" data-status-pill><i class="dot" aria-hidden="true"></i>Loading</span>
   </div>
-  <div class="status-bars" data-status-bars role="img" aria-label="Recent synthetic checks"></div>
+  <div class="status-bars" data-status-bars role="img" aria-label="Recent site checks"></div>
   <div class="status-legend mono"><span><i class="legend-dot legend-dot--ok"></i>Pass</span><span><i class="legend-dot legend-dot--fail"></i>Fail</span><span data-status-count>No checks loaded</span></div>
   <dl class="status-metrics">
-    <div><dt class="mono">MEASURED AVAILABILITY · 30D</dt><dd><span class="status-big num" data-metric-availability>—</span><span class="status-small" data-metric-availability-note>Waiting for checks</span></dd></div>
+    <div><dt class="mono">AVAILABILITY · 30D</dt><dd><span class="status-big num" data-metric-availability>—</span><span class="status-small" data-metric-availability-note>Waiting for checks</span></dd></div>
     <div><dt class="mono">p95 SLOWEST PAGE</dt><dd><span class="status-big num" data-metric-p95>—</span><span class="status-small" data-metric-p95-note>Waiting for checks</span></dd></div>
     <div><dt class="mono">TLS CERTIFICATE</dt><dd><span class="status-big num" data-metric-tls>—</span><span class="status-small" data-metric-tls-note>Days remaining</span></dd></div>
     <div><dt class="mono">LAST CHECK</dt><dd><span class="status-big num" data-metric-last>—</span><span class="status-small" data-metric-last-note>UTC</span></dd></div>
@@ -988,205 +853,35 @@ function statusPanel() {
 </div>`;
 }
 
-export function reliabilityPage() {
-  const r = reliability;
+export function statusPage() {
+  const s = statusPageData;
   const content = `
 <main id="main">
   <header class="page-hero wrap">
-    <p class="eyebrow">${esc(r.eyebrow)} / Applied practice</p>
-    <h1>${esc(r.h1)}</h1>
-    <p class="page-lead">${esc(r.lead)}</p>
-    <p class="scope-note">${icon('shield', 'icon icon--sm')} ${esc(r.disclaimer)}</p>
-    <div class="btn-row">
-      <a class="btn btn--primary" href="#status">${icon('activity', 'icon icon--sm')} Jump to live status</a>
-      <a class="btn" href="${r.runbook.href}">${icon('file', 'icon icon--sm')} Full runbook on GitHub</a>
-    </div>
+    <p class="eyebrow">${esc(s.eyebrow)}</p>
+    <h1>${esc(s.h1)}</h1>
+    <p class="page-lead">${esc(s.lead)}</p>
   </header>
-
   <section class="section section--tight">
     <div class="wrap">
       ${statusPanel()}
     </div>
   </section>
-
-  <section class="section section--soft" id="objectives">
-    <div class="wrap">
-      <header class="section-head">
-        <div><p class="eyebrow">01 / Objectives</p><h2>Service level objectives.</h2></div>
-        <p class="section-lead">Targets are written down before the measurement. The first two have an error budget; the last two are hard invariants enforced by CI.</p>
-      </header>
-      <div class="table-wrap">
-        <table class="slo-table">
-          <thead><tr><th scope="col">Objective</th><th scope="col">Indicator</th><th scope="col">Target</th><th scope="col">Error budget</th><th scope="col">How it is measured</th></tr></thead>
-          <tbody>
-            ${r.objectives
-              .map(
-                (o) => `<tr><th scope="row">${esc(o.name)}</th><td>${esc(o.sli)}</td><td><strong>${esc(o.target)}</strong></td><td>${esc(o.budget)}</td><td>${esc(o.measurement)}</td></tr>`,
-              )
-              .join('')}
-          </tbody>
-        </table>
-      </div>
-      <div class="budget-policy">
-        <p class="mono budget-title">ERROR BUDGET POLICY</p>
-        <p>${esc(r.runbook.errorBudgetPolicy)}</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="pipeline">
-    <div class="wrap">
-      <header class="section-head">
-        <div><p class="eyebrow">02 / Change management</p><h2>The loop from edit to live.</h2></div>
-        <p class="section-lead">No change goes straight to the live site. Source, built HTML and status data all live in one public repo, so the running system can be inspected after the fact.</p>
-      </header>
-      <ol class="pipeline-grid">
-        ${r.pipeline.map((s) => `<li class="pipeline-step"><span class="mono pipeline-num">${esc(s.step)}</span><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`).join('')}
-      </ol>
-      <div class="command-row">
-        <code>npm run build</code><span class="mono">→</span><code>npm test</code><span class="mono">→</span><code>npm run check</code><span class="mono">→</span><code>git push</code><span class="mono">→</span><code>GitHub Pages</code>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--soft" id="architecture">
-    <div class="wrap">
-      <header class="section-head">
-        <div><p class="eyebrow">03 / Cloud &amp; network</p><h2>What happens when you load this page.</h2></div>
-        <p class="section-lead">The site is static and served from GitHub’s CDN. That removes a server to patch, but it also removes some controls: custom headers and cache TTLs are GitHub’s, not mine.</p>
-      </header>
-      <div class="req-flow">
-        ${r.requestPath.map((s, i) => `<div class="req-node"><span class="mono req-num">${String(i + 1).padStart(2, '0')}</span><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></div>`).join('')}
-      </div>
-      <div class="network-grid">
-        <div class="table-wrap">
-          <table class="header-table">
-            <caption class="mono">OBSERVED RESPONSE HEADERS · LIVE SITE</caption>
-            <thead><tr><th scope="col">Header</th><th scope="col">Value</th></tr></thead>
-            <tbody>${r.measuredHeaders.map((h) => `<tr><td><code>${esc(h.header)}</code></td><td>${esc(h.value)}</td></tr>`).join('')}</tbody>
-          </table>
-          <p class="figure-caption">${esc(r.measuredNote)}</p>
-        </div>
-        <div class="network-side">
-          <h3>What I control</h3>
-          <ul class="tick-list">
-            <li>Static file set, HTML size and asset weight</li>
-            <li>Content-hashed CSS/JS URLs and self-hosted fonts</li>
-            <li>Meta CSP, referrer policy, security.txt</li>
-            <li>Build, test and check scripts in CI</li>
-            <li>Synthetic checks written as code</li>
-          </ul>
-          <h3>What GitHub controls</h3>
-          <ul class="tick-list tick-list--muted">
-            <li>Edge PoPs, TLS termination and HSTS</li>
-            <li><code>Cache-Control: max-age=600</code> and compression</li>
-            <li>Page build queue and platform availability</li>
-            <li>No custom response headers on Pages</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="controls">
-    <div class="wrap">
-      <header class="section-head">
-        <div><p class="eyebrow">04 / Controls</p><h2>What is actually enforced.</h2></div>
-        <p class="section-lead">These are not aspirations; each one maps to a check in <code>scripts/check.mjs</code> or a workflow in <code>.github/workflows</code>.</p>
-      </header>
-      <div class="note-grid note-grid--three">
-        ${r.controls.map((c) => `<article class="note-card"><h3>${esc(c.title)}</h3><p>${esc(c.body)}</p></article>`).join('')}
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--soft" id="monitoring">
-    <div class="wrap">
-      <header class="section-head">
-        <div><p class="eyebrow">05 / Monitoring</p><h2>How the synthetic check works.</h2></div>
-        <p class="section-lead">A scheduled GitHub Action runs <code>scripts/uptime-check.mjs</code> twice an hour. It fetches five pages, checks for a unique marker on each, and appends one compact result to <code>status/history.json</code>.</p>
-      </header>
-      <div class="monitor-grid">
-        <div class="monitor-card">
-          <p class="mono">EVERY 30 MINUTES</p>
-          <h3>Five pages, three signals</h3>
-          <ul class="tick-list">
-            <li>HTTP 200 within a 15-second timeout, retried once</li>
-            <li>Expected page marker present, catching soft 404s</li>
-            <li>Latency per page and TLS days remaining</li>
-          </ul>
-        </div>
-        <div class="monitor-card">
-          <p class="mono">STORED IN GIT</p>
-          <h3>History anyone can audit</h3>
-          <ul class="tick-list">
-            <li>Last 30 days of checks in <code>status/history.json</code></li>
-            <li>Latest per-page result in <code>status/latest.json</code></li>
-            <li>Each update is a commit by github-actions[bot]</li>
-          </ul>
-        </div>
-        <div class="monitor-card">
-          <p class="mono">HONEST LIMITS</p>
-          <h3>What this is not</h3>
-          <ul class="tick-list tick-list--muted">
-            <li>Not real-user monitoring; no users are tracked</li>
-            <li>One runner region, scheduled by GitHub, sometimes delayed</li>
-            <li>Not independent of GitHub’s own infrastructure</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="runbook">
-    <div class="wrap">
-      <header class="section-head">
-        <div><p class="eyebrow">06 / Runbook</p><h2>What to do when it breaks.</h2></div>
-        <p class="section-lead">${esc(r.runbook.intro)} The full document also covers ownership, external link reviews and postmortem format.</p>
-      </header>
-      <div class="runbook-list">
-        ${r.runbook.items.map((it) => `<details class="runbook-item"><summary><span>${esc(it.title)}</span>${icon('arrow', 'icon icon--sm')}</summary><p>${esc(it.body)}</p></details>`).join('')}
-      </div>
-      <p class="section-foot"><a class="text-link" href="${r.runbook.href}">Read the full runbook on GitHub ${icon('arrow-up-right', 'icon icon--sm')}</a></p>
-    </div>
-  </section>
-
-  <section class="section section--soft" id="limits">
-    <div class="wrap">
-      <header class="section-head">
-        <div><p class="eyebrow">07 / Limits &amp; next</p><h2>What this page does not prove.</h2></div>
-        <p class="section-lead">Reliability practice is only credible if it states its own gaps. These are the ones I know about.</p>
-      </header>
-      <ul class="limits-list">
-        ${r.limits.map((l) => `<li>${icon('minus', 'icon icon--sm')}<span>${esc(l)}</span></li>`).join('')}
-      </ul>
-    </div>
-  </section>
 </main>`;
-
   return layout({
-    title: 'Reliability',
+    title: 'Status',
     description:
-      'How Khalid Alomar’s portfolio site is operated: SLOs and error budgets, CI quality gates, 30-minute synthetic checks stored in git, a public runbook, and the honest limits of GitHub Pages.',
-    path: '/reliability/',
-    active: 'reliability',
-    bodyClass: 'page-reliability',
+      'Live status of xkhalid1.github.io: latest check result, recent availability, response time per page and TLS certificate expiry.',
+    path: '/status/',
+    active: 'status',
+    bodyClass: 'page-status',
     content,
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
         defaultPersonLd(),
-        breadcrumbLd([
-          { name: 'Home', path: '/' },
-          { name: 'Reliability', path: '/reliability/' },
-        ]),
-        {
-          '@type': 'TechArticle',
-          headline: 'How this site is run',
-          description: 'SRE practices applied to a static portfolio site.',
-          url: `${site.url}/reliability/`,
-          author: { '@type': 'Person', name: site.name },
-        },
+        breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Status', path: '/status/' }]),
+        { '@type': 'WebPage', name: 'Status — Khalid Alomar', url: `${site.url}/status/` },
       ],
     },
   });
@@ -1214,7 +909,7 @@ export function contactPage() {
           <button class="btn btn--primary" type="button" data-copy="${esc(site.email)}">${icon('copy', 'icon icon--sm')} <span data-copy-label>Copy email</span></button>
           <a class="btn" href="mailto:${site.email}">${icon('mail', 'icon icon--sm')} Open mail app</a>
         </div>
-        <p class="prose-note">Best for role details, project questions or a CV request. I’m happy to point you to the relevant dossier.</p>
+        <p class="prose-note">Best for role details, project questions or a CV request. I’m happy to point you to the relevant project.</p>
       </div>
       <div class="contact-side">
         <div class="contact-card">
@@ -1237,7 +932,7 @@ export function contactPage() {
           <p class="mono contact-label">CV &amp; CERTIFICATES</p>
           <div class="contact-links">
             <a href="${site.cvPath}" download>${icon('file', 'icon icon--sm')} Latest CV (PDF)</a>
-            <a href="/experience/#certifications">${icon('shield', 'icon icon--sm')} Certifications &amp; training · 4 PDFs</a>
+            <a href="/experience/#certifications">${icon('shield', 'icon icon--sm')} Certifications &amp; training · ${credentials.length} PDFs</a>
             <a href="${site.certificatePath}">${icon('file', 'icon icon--sm')} HRDF certificate (PDF)</a>
           </div>
         </div>
@@ -1249,14 +944,14 @@ export function contactPage() {
     <div class="wrap">
       <header class="section-head">
         <div><p class="eyebrow">What I’m looking for</p><h2>Roles where this work fits.</h2></div>
-        <p class="section-lead">I’m early in my career and I’m not going to pretend otherwise. These are the lanes where my projects and training are real evidence.</p>
+        <p class="section-lead">I’m early in my career and I’m not going to pretend otherwise. These are the lanes where my projects and training are real.</p>
       </header>
       <ol class="role-fit-list">
-        ${site.openTo.map((o, i) => `<li><span class="mono">${String(i + 1).padStart(2, '0')}</span><p>${esc(o)}</p></li>`).join('')}
+        ${site.openTo.map((o, i) => `<li><span class="mono">${pad(i + 1)}</span><p>${esc(o)}</p></li>`).join('')}
       </ol>
       <div class="contact-cta-actions">
-        <a class="btn btn--primary" href="/projects/">See the project evidence ${icon('arrow', 'icon icon--sm')}</a>
-        <a class="btn" href="/reliability/">How this site is run</a>
+        <a class="btn btn--primary" href="/projects/">See the projects ${icon('arrow', 'icon icon--sm')}</a>
+        <a class="btn" href="/experience/">See the CV record</a>
       </div>
     </div>
   </section>
@@ -1265,7 +960,7 @@ export function contactPage() {
   return layout({
     title: 'Contact',
     description:
-      'Contact Khalid Alomar in Riyadh, Saudi Arabia: email, phone, GitHub, LinkedIn, CV and HRDF certificate. Open to software, automation and UAV/robotics software roles.',
+      'Contact Khalid Alomar in Riyadh, Saudi Arabia: email, phone, GitHub, LinkedIn, CV and certificates. Open to software, automation and UAV/robotics software roles.',
     path: '/contact/',
     active: 'contact',
     bodyClass: 'page-contact',
@@ -1274,10 +969,7 @@ export function contactPage() {
       '@context': 'https://schema.org',
       '@graph': [
         defaultPersonLd(),
-        breadcrumbLd([
-          { name: 'Home', path: '/' },
-          { name: 'Contact', path: '/contact/' },
-        ]),
+        breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact/' }]),
         { '@type': 'ContactPage', name: 'Contact — Khalid Alomar', url: `${site.url}/contact/` },
       ],
     },
@@ -1298,12 +990,12 @@ export function notFoundPage() {
       <a class="btn btn--primary" href="/">Back to home ${icon('arrow', 'icon icon--sm')}</a>
       <a class="btn" href="/projects/">Browse the work</a>
     </div>
-    <p class="not-found-links mono"><a href="/projects/">Work</a> · <a href="/experience/">Experience</a> · <a href="/reliability/">Reliability</a> · <a href="/contact/">Contact</a></p>
+    <p class="not-found-links mono"><a href="/projects/">Work</a> · <a href="/experience/">Experience</a> · <a href="/status/">Status</a> · <a href="/contact/">Contact</a></p>
   </div>
 </main>`;
   return layout({
     title: 'Page not found',
-    description: 'Page not found. Browse the project dossiers, experience record or contact page.',
+    description: 'Page not found. Browse the projects, experience record or contact page.',
     path: '/404.html',
     active: '',
     bodyClass: 'page-404',

@@ -15,13 +15,13 @@ const rel = (abs) => path.relative(ROOT, abs).replaceAll('\\', '/');
 const exists = (p) => existsSync(p);
 const read = (p) => readFile(p, 'utf8');
 
-const publicPaths = ['/', '/projects/', ...projects.map((p) => `/projects/${p.slug}/`), '/experience/', '/reliability/', '/contact/'];
+const publicPaths = ['/', '/projects/', ...projects.map((p) => `/projects/${p.slug}/`), '/experience/', '/status/', '/contact/'];
 const PAGE_FILES = new Map([
   ['/', 'index.html'],
   ['/projects/', 'projects/index.html'],
   ...projects.map((p) => [`/projects/${p.slug}/`, `projects/${p.slug}/index.html`]),
   ['/experience/', 'experience/index.html'],
-  ['/reliability/', 'reliability/index.html'],
+  ['/status/', 'status/index.html'],
   ['/contact/', 'contact/index.html'],
 ]);
 const ALL_HTML = [...PAGE_FILES.values(), '404.html'];
@@ -77,6 +77,12 @@ for (const [file, html] of texts) {
 const BANNED = [
   'pothole detection capstone',
   'sdaia full-stack',
+  'dossier',
+  'evidence',
+  'cookies',
+  'trackers',
+  'availability target',
+  'runbook',
   'production-grade',
   'guaranteed uptime',
   '100% uptime',
